@@ -1924,12 +1924,12 @@ body {
 }
 
 /*=========================================================
-  GUILLOTINE — LETRAS
+  GUILLOTINE — CAPA, LETRAS Y VOCALIZACIONES
 =========================================================*/
 
 #guillotine-lyrics-layer {
 
-    position: absolute;
+    position: fixed;
 
     inset: 0;
 
@@ -1949,336 +1949,11 @@ body {
 
 }
 
-
-/*=========================================================
-  CAPA ACTIVA
-=========================================================*/
-
 #guillotine-lyrics-layer.active {
 
     opacity: 1;
 
 }
-
-
-/*=========================================================
-  LETRA BASE
-=========================================================*/
-
-.guillotine-lyric {
-
-    position: absolute;
-
-    width: min(34vw,
-            560px);
-
-    padding:
-        12px 20px;
-
-    font-family:
-        "Poppins",
-        sans-serif;
-
-    font-size:
-        clamp(1rem,
-            1.55vw,
-            1.45rem);
-
-    font-weight: 500;
-
-    line-height: 1.35;
-
-    letter-spacing:
-        0.3px;
-
-    text-align: center;
-
-    color:
-        rgba(255,
-            255,
-            255,
-            0.96);
-
-    text-shadow:
-
-        0 0 6px rgba(185,
-            135,
-            255,
-            0.85),
-
-        0 0 18px rgba(185,
-            135,
-            255,
-            0.45),
-
-        0 3px 10px rgba(0,
-            0,
-            0,
-            0.9);
-
-    opacity: 0;
-
-    transform:
-        translateY(14px) scale(0.96);
-
-    transition:
-
-        opacity 0.45s ease,
-
-        transform 0.55s cubic-bezier(0.22,
-            1,
-            0.36,
-            1);
-
-}
-
-
-/*=========================================================
-  APARECER
-=========================================================*/
-
-.guillotine-lyric.show {
-
-    opacity: 1;
-
-    transform:
-        translateY(0) scale(1);
-
-}
-
-
-/*=========================================================
-  SAÍDA
-=========================================================*/
-
-.guillotine-lyric.hide {
-
-    opacity: 0;
-
-    transform:
-        translateY(-12px) scale(0.97);
-
-}
-
-
-/*=========================================================
-  ESQUERDA
-=========================================================*/
-
-.guillotine-lyric.lyrics-left {
-
-    left:
-        clamp(20px,
-            5vw,
-            90px);
-
-    top:
-        50%;
-
-    transform:
-        translateY(calc(-50% + 14px)) scale(0.96);
-
-}
-
-
-.guillotine-lyric.lyrics-left.show {
-
-    transform:
-        translateY(-50%) scale(1);
-
-}
-
-
-/*=========================================================
-  DERECHA
-=========================================================*/
-
-.guillotine-lyric.lyrics-right {
-
-    right:
-        clamp(20px,
-            5vw,
-            90px);
-
-    top:
-        50%;
-
-    transform:
-        translateY(calc(-50% + 14px)) scale(0.96);
-
-}
-
-
-.guillotine-lyric.lyrics-right.show {
-
-    transform:
-        translateY(-50%) scale(1);
-
-}
-
-
-/*=========================================================
-  PARTE INFERIOR
-=========================================================*/
-
-.guillotine-lyric.lyrics-bottom {
-
-    left:
-        50%;
-
-    bottom:
-        clamp(28px,
-            8vh,
-            90px);
-
-    transform:
-        translateX(-50%) translateY(14px) scale(0.96);
-
-    width:
-        min(70vw,
-            800px);
-
-}
-
-
-.guillotine-lyric.lyrics-bottom.show {
-
-    transform:
-        translateX(-50%) translateY(0) scale(1);
-
-}
-
-
-/*=========================================================
-  CELULAR
-=========================================================*/
-
-@media (max-width: 700px) {
-
-    .guillotine-lyric {
-
-        width:
-            min(42vw,
-                300px);
-
-        padding:
-            8px 10px;
-
-        font-size:
-            clamp(0.78rem,
-                3vw,
-                1rem);
-
-        line-height:
-            1.3;
-
-    }
-
-
-    .guillotine-lyric.lyrics-left {
-
-        left:
-            2vw;
-
-    }
-
-
-    .guillotine-lyric.lyrics-right {
-
-        right:
-            2vw;
-
-    }
-
-
-    .guillotine-lyric.lyrics-bottom {
-
-        width:
-            82vw;
-
-        bottom:
-            5vh;
-
-    }
-
-}
-
-
-/*=========================================================
-  CELULAR HORIZONTAL
-=========================================================*/
-
-@media (max-width: 900px) and (orientation: landscape) {
-
-    .guillotine-lyric {
-
-        width:
-            min(35vw,
-                330px);
-
-        font-size:
-            clamp(0.75rem,
-                2.2vw,
-                1rem);
-
-    }
-
-
-    .guillotine-lyric.lyrics-left,
-    .guillotine-lyric.lyrics-right {
-
-        top:
-            50%;
-
-    }
-
-
-    .guillotine-lyric.lyrics-bottom {
-
-        bottom:
-            4vh;
-
-        width:
-            60vw;
-
-    }
-
-}
-
-/*=========================================================
-  GUILLOTINE — CAPA DE LETRAS
-=========================================================*/
-
-/*
-    Esta capa está por encima del canvas de Three.js.
-
-    Las letras NO pertenecen al núcleo.
-    Son una interfaz independiente sobre la pantalla.
-*/
-
-#guillotine-lyrics-layer {
-
-    position: fixed;
-
-    inset: 0;
-
-    width: 100%;
-    height: 100%;
-
-    z-index: 50;
-
-    pointer-events: none;
-
-    overflow: hidden;
-
-    display: block;
-
-}
-
-
-/*=========================================================
-  LETRAS NORMALES
-=========================================================*/
 
 .guillotine-lyric {
 
@@ -2286,25 +1961,21 @@ body {
 
     z-index: 51;
 
-    max-width: 38vw;
+    max-width: min(38vw, 540px);
 
     padding: 10px 18px;
 
-    color: rgba(255, 255, 255, 0.92);
+    color: rgba(255, 255, 255, 0.95);
 
-    font-family:
-        "Cormorant Garamond",
-        serif;
+    font-family: "Cormorant Garamond", serif;
 
-    font-size: clamp(1.4rem,
-            2.4vw,
-            2.2rem);
+    font-size: clamp(1.2rem, 2.3vw, 2.35rem);
 
     font-weight: 600;
 
-    line-height: 1.15;
+    line-height: 1.18;
 
-    letter-spacing: 0.5px;
+    letter-spacing: 0.4px;
 
     text-align: center;
 
@@ -2312,158 +1983,105 @@ body {
 
     text-shadow:
         0 0 8px rgba(0, 0, 0, 0.95),
-        0 0 18px rgba(0, 0, 0, 0.8);
+        0 0 20px rgba(185, 135, 255, 0.45);
 
     opacity: 0;
 
-    transform:
-        translateY(12px) scale(0.96);
+    transform: translateY(14px) scale(0.96);
 
     transition:
-        opacity 0.45s ease,
-        transform 0.45s ease;
+        opacity 0.42s ease,
+        transform 0.48s cubic-bezier(0.22, 1, 0.36, 1);
 
 }
-
-
-/*=========================================================
-  APARECER
-=========================================================*/
 
 .guillotine-lyric.show {
 
     opacity: 1;
 
-    transform:
-        translateY(0) scale(1);
+    transform: translateY(0) scale(1);
 
 }
-
-
-/*=========================================================
-  DESAPARECER
-=========================================================*/
 
 .guillotine-lyric.hide {
 
     opacity: 0;
 
-    transform:
-        translateY(-10px) scale(0.97);
+    transform: translateY(-12px) scale(0.97);
 
 }
-
-
-/*=========================================================
-  IZQUIERDA
-=========================================================*/
 
 .guillotine-lyric.lyrics-left {
 
-    left: 5vw;
+    left: clamp(16px, 5vw, 96px);
 
     top: 50%;
 
-    transform:
-        translateY(-50%) translateX(-18px) scale(0.96);
+    transform: translateY(calc(-50% + 14px)) scale(0.96);
 
 }
-
-
-/*=========================================================
-  IZQUIERDA — ACTIVA
-=========================================================*/
 
 .guillotine-lyric.lyrics-left.show {
 
-    transform:
-        translateY(-50%) translateX(0) scale(1);
+    transform: translateY(-50%) scale(1);
 
 }
-
-
-/*=========================================================
-  DERECHA
-=========================================================*/
 
 .guillotine-lyric.lyrics-right {
 
-    right: 5vw;
+    right: clamp(16px, 5vw, 96px);
 
     top: 50%;
 
-    transform:
-        translateY(-50%) translateX(18px) scale(0.96);
+    transform: translateY(calc(-50% + 14px)) scale(0.96);
 
 }
-
-
-/*=========================================================
-  DERECHA — ACTIVA
-=========================================================*/
 
 .guillotine-lyric.lyrics-right.show {
 
-    transform:
-        translateY(-50%) translateX(0) scale(1);
+    transform: translateY(-50%) scale(1);
 
 }
-
-
-/*=========================================================
-  ABAJO
-=========================================================*/
 
 .guillotine-lyric.lyrics-bottom {
 
     left: 50%;
 
-    bottom: 7%;
+    bottom: clamp(24px, 7vh, 84px);
 
-    transform:
-        translateX(-50%) translateY(15px) scale(0.96);
+    max-width: min(76vw, 760px);
+
+    transform: translateX(-50%) translateY(14px) scale(0.96);
 
 }
-
-
-/*=========================================================
-  ABAJO — ACTIVA
-=========================================================*/
 
 .guillotine-lyric.lyrics-bottom.show {
 
-    transform:
-        translateX(-50%) translateY(0) scale(1);
+    transform: translateX(-50%) translateY(0) scale(1);
 
 }
 
-
-/*=========================================================
-  VOCALIZACIONES
-=========================================================*/
-
-/*=========================================================
-  VOCALIZACIONES — MICRO ANIMACIÓN
-=========================================================*/
+/*--------------------------------------------------
+  VOCALIZACIONES: ENTRADA -> SUBE CON FADE ->
+  BAJA CON FADE Y SE VA -> ENTRA LA SIGUIENTE
+--------------------------------------------------*/
 
 .guillotine-vocal-part {
 
     position: fixed;
 
     left: 50%;
-    bottom: 7%;
+    bottom: clamp(22px, 7vh, 78px);
 
     z-index: 52;
 
-    color: rgba(255, 255, 255, 0.94);
+    max-width: 90vw;
 
-    font-family:
-        "Cormorant Garamond",
-        serif;
+    color: rgba(255, 255, 255, 0.98);
 
-    font-size: clamp(1.5rem,
-            3vw,
-            2.8rem);
+    font-family: "Cormorant Garamond", serif;
+
+    font-size: clamp(1.3rem, 3vw, 2.75rem);
 
     font-weight: 700;
 
@@ -2475,303 +2093,127 @@ body {
 
     pointer-events: none;
 
-    text-shadow:
-        0 0 8px rgba(0, 0, 0, 1),
-        0 0 18px rgba(0, 0, 0, 0.9),
-        0 0 30px rgba(185, 135, 255, 0.25);
-
     opacity: 0;
 
-    /*
-        Cada vocalización empieza ligeramente abajo.
-    */
+    transform: translate(-50%, 10px) scale(0.9);
 
-    transform:
-        translate(calc(-50% + (var(--vocal-index) - 8) * 42px),
-            18px) scale(0.88);
-
-    /*
-        Animación MUY rápida.
-
-        120ms entrada
-        100ms salida
-    */
+    text-shadow:
+        0 0 8px rgba(0, 0, 0, 1),
+        0 0 22px rgba(185, 135, 255, 0.55);
 
     transition:
-        opacity 0.12s ease-out,
-        transform 0.12s cubic-bezier(.2, .8, .2, 1);
+        opacity 190ms cubic-bezier(0.22, 1, 0.36, 1),
+        transform 190ms cubic-bezier(0.22, 1, 0.36, 1);
 
 }
-
-
-/*=========================================================
-  APARECER
-=========================================================*/
 
 .guillotine-vocal-part.show {
 
     opacity: 1;
 
-    transform:
-        translate(calc(-50% + (var(--vocal-index) - 8) * 42px),
-            -6px) scale(1);
+    transform: translate(-50%, -18px) scale(1.03);
 
 }
-
-
-/*=========================================================
-  DESAPARECER
-=========================================================*/
 
 .guillotine-vocal-part.hide {
 
     opacity: 0;
 
-    transform:
-        translate(calc(-50% + (var(--vocal-index) - 8) * 42px),
-            -28px) scale(0.82);
+    transform: translate(-50%, 14px) scale(0.9);
+
+    transition:
+        opacity 220ms cubic-bezier(0.4, 0, 1, 1),
+        transform 220ms cubic-bezier(0.4, 0, 1, 1);
 
 }
 
-
-/*=========================================================
-  CELULAR
-=========================================================*/
-
-@media (max-width: 600px) {
-
-    .guillotine-vocal-part {
-
-        bottom: 6%;
-
-        font-size:
-            clamp(1.25rem,
-                6vw,
-                2rem);
-
-        transform:
-            translate(calc(-50% + (var(--vocal-index) - 8) * 27px),
-                15px) scale(0.88);
-
-    }
-
-
-    .guillotine-vocal-part.show {
-
-        transform:
-            translate(calc(-50% + (var(--vocal-index) - 8) * 27px),
-                -5px) scale(1);
-
-    }
-
-
-    .guillotine-vocal-part.hide {
-
-        transform:
-            translate(calc(-50% + (var(--vocal-index) - 8) * 27px),
-                -22px) scale(0.82);
-
-    }
-
-}
-
-
-
-
-
-/*=========================================================
-  CELULAR
-=========================================================*/
+/*--------------------------------------------------
+  RESPONSIVE: PANTALLAS CHICAS, APAGADAS/LANDSCAPE Y GRANDES
+--------------------------------------------------*/
 
 @media (max-width: 600px) {
 
     .guillotine-lyric {
 
-        max-width: 42vw;
+        max-width: 44vw;
 
-        padding:
-            8px 12px;
+        padding: 8px 10px;
 
-        font-size:
-            clamp(1.15rem,
-                4.5vw,
-                1.7rem);
-
-        line-height: 1.1;
+        font-size: clamp(1.05rem, 4.2vw, 1.55rem);
 
     }
-
 
     .guillotine-lyric.lyrics-left {
 
-        left: 3vw;
+        left: 2.5vw;
 
     }
-
 
     .guillotine-lyric.lyrics-right {
 
-        right: 3vw;
+        right: 2.5vw;
 
     }
-
-
-    .guillotine-lyric.lyrics-bottom {
-
-        bottom: 6%;
-
-    }
-
 
     .guillotine-vocal-part {
 
-        bottom: 6%;
+        bottom: max(20px, env(safe-area-inset-bottom));
 
-        font-size:
-            clamp(1.25rem,
-                6vw,
-                2rem);
-
-        transform:
-            translate(calc(-50% + (var(--vocal-index) - 8) * 27px),
-                15px) scale(0.75);
-
-    }
-
-
-    .guillotine-vocal-part.show {
-
-        transform:
-            translate(calc(-50% + (var(--vocal-index) - 8) * 27px),
-                0) scale(1);
-
-    }
-
-
-    .guillotine-vocal-part.hide {
-
-        transform:
-            translate(calc(-50% + (var(--vocal-index) - 8) * 27px),
-                -10px) scale(0.8);
+        font-size: clamp(1.2rem, 5.5vw, 1.9rem);
 
     }
 
 }
 
-
-/*=========================================================
-  CELULAR HORIZONTAL
-=========================================================*/
-
-@media (max-width: 900px) and (orientation: landscape) {
+@media (max-width: 360px) {
 
     .guillotine-lyric {
 
-        font-size:
-            clamp(1rem,
-                3vw,
-                1.7rem);
+        max-width: 46vw;
 
-        max-width: 32vw;
+        font-size: 0.95rem;
 
-    }
-
-
-    .guillotine-lyric.lyrics-left {
-
-        left: 3vw;
-
-    }
-
-
-    .guillotine-lyric.lyrics-right {
-
-        right: 3vw;
+        padding: 6px 8px;
 
     }
 
     .guillotine-vocal-part {
 
-        bottom: 5%;
-
-        font-size:
-            clamp(1.1rem,
-                3vw,
-                1.8rem);
+        font-size: 1.1rem;
 
     }
 
 }
 
-/*=========================================================
-  VOCALIZACIONES — ALTERNANCIA ARRIBA / ABAJO
-=========================================================*/
+@media (max-height: 520px) and (orientation: landscape) {
 
-/*
-    Índices PARES
-    ↓
-    aparecen desde abajo
-    ↑
-    suben y desaparecen
-*/
+    .guillotine-lyric.lyrics-bottom,
+    .guillotine-vocal-part {
 
-.guillotine-vocal-part:nth-of-type(even) {
+        bottom: 12px;
 
-    transform:
-        translate(calc(-50% + (var(--vocal-index) - 8) * 42px),
-            18px) scale(0.88);
+    }
+
+    .guillotine-vocal-part {
+
+        font-size: clamp(1.05rem, 3.2vw, 1.5rem);
+
+    }
 
 }
 
+@media (min-width: 1440px) {
 
-.guillotine-vocal-part:nth-of-type(even).show {
+    .folder-panel {
 
-    transform:
-        translate(calc(-50% + (var(--vocal-index) - 8) * 42px),
-            -6px) scale(1);
+        width: min(480px, 100%);
 
-}
+    }
 
+    #message-system {
 
-.guillotine-vocal-part:nth-of-type(even).hide {
+        width: min(700px, calc(100vw - 80px));
 
-    transform:
-        translate(calc(-50% + (var(--vocal-index) - 8) * 42px),
-            -28px) scale(0.82);
-
-}
-
-
-/*
-    Índices IMPARES
-    ↓
-    aparecen desde arriba
-    ↓
-    bajan y desaparecen
-*/
-
-.guillotine-vocal-part:nth-of-type(odd) {
-
-    transform:
-        translate(calc(-50% + (var(--vocal-index) - 8) * 42px),
-            -28px) scale(0.88);
-
-}
-
-
-.guillotine-vocal-part:nth-of-type(odd).show {
-
-    transform:
-        translate(calc(-50% + (var(--vocal-index) - 8) * 42px),
-            -6px) scale(1);
-
-}
-
-
-.guillotine-vocal-part:nth-of-type(odd).hide {
-
-    transform:
-        translate(calc(-50% + (var(--vocal-index) - 8) * 42px),
-            18px) scale(0.82);
+    }
 
 }

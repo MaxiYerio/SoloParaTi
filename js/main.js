@@ -535,7 +535,7 @@ document.addEventListener(
 
 window.addEventListener(
     "pointerdown",
-    () => {
+    event => {
 
         if (started) {
 

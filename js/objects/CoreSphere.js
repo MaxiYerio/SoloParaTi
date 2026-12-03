@@ -5,8 +5,7 @@ import * as THREE from
 
 import {
     initCoreColor,
-    nextCoreColor,
-    getCurrentCoreColor
+    nextCoreColor
 } from "../systems/CoreColorManager.js";
 
 import {
@@ -37,12 +36,19 @@ const MUSIC_COLOR_SMOOTH = 0.035;
 let lastMusicUpdate = performance.now();
 
 //--------------------------------------------------
-// COLOR ORIGINAL
+// COLOR ORIGINAL Y ESCENARIO GUILLOTINE
 //--------------------------------------------------
 
 let originalColor = new THREE.Color();
 
 let hasMusicColor = false;
+
+const GUILLOTINE_COLORS = [
+    "#B987FF",
+    "#FF3B9A",
+    "#7C3AED"
+];
+
 
 //--------------------------------------------------
 // SHADER DEL NÚCLEO
@@ -82,10 +88,6 @@ const fragmentShader = `
     varying vec3 vNormal;
     varying vec3 vPosition;
 
-    //--------------------------------------------------
-    // RUIDO
-    //--------------------------------------------------
-
     float hash(vec3 p) {
 
         p = fract(
@@ -121,62 +123,28 @@ const fragmentShader = `
             mix(
                 mix(
                     hash(i),
-
-                    hash(
-                        i +
-                        vec3(1,0,0)
-                    ),
-
+                    hash(i + vec3(1,0,0)),
                     f.x
                 ),
-
                 mix(
-                    hash(
-                        i +
-                        vec3(0,1,0)
-                    ),
-
-                    hash(
-                        i +
-                        vec3(1,1,0)
-                    ),
-
+                    hash(i + vec3(0,1,0)),
+                    hash(i + vec3(1,1,0)),
                     f.x
                 ),
-
                 f.y
             ),
 
             mix(
-
                 mix(
-                    hash(
-                        i +
-                        vec3(0,0,1)
-                    ),
-
-                    hash(
-                        i +
-                        vec3(1,0,1)
-                    ),
-
+                    hash(i + vec3(0,0,1)),
+                    hash(i + vec3(1,0,1)),
                     f.x
                 ),
-
                 mix(
-                    hash(
-                        i +
-                        vec3(0,1,1)
-                    ),
-
-                    hash(
-                        i +
-                        vec3(1,1,1)
-                    ),
-
+                    hash(i + vec3(0,1,1)),
+                    hash(i + vec3(1,1,1)),
                     f.x
                 ),
-
                 f.y
             ),
 
@@ -185,18 +153,10 @@ const fragmentShader = `
 
     }
 
-    //--------------------------------------------------
-    // MAIN
-    //--------------------------------------------------
-
     void main() {
 
         vec3 normal =
             normalize(vNormal);
-
-        //--------------------------------------------------
-        // LUZ DE BORDE
-        //--------------------------------------------------
 
         float fresnel =
             pow(
@@ -204,28 +164,17 @@ const fragmentShader = `
                 max(
                     dot(
                         normal,
-                        vec3(
-                            0.0,
-                            0.0,
-                            1.0
-                        )
+                        vec3(0.0, 0.0, 1.0)
                     ),
                     0.0
                 ),
                 2.5
             );
 
-        //--------------------------------------------------
-        // ENERGÍA INTERNA
-        //--------------------------------------------------
-
         vec3 p =
-            vPosition *
-            2.8;
+            vPosition * 2.8;
 
-        p.z +=
-            uTime *
-            0.12;
+        p.z += uTime * 0.12;
 
         float n1 =
             noise(
@@ -247,25 +196,10 @@ const fragmentShader = `
                 )
             );
 
-        //--------------------------------------------------
-        // ENERGÍA NORMAL
-        //--------------------------------------------------
-
         float energy =
             n1 * 0.65 +
-            n2 * 0.35;
-
-        //--------------------------------------------------
-        // ENERGÍA MUSICAL
-        //--------------------------------------------------
-
-        energy +=
-            uMusicEnergy *
-            0.45;
-
-        //--------------------------------------------------
-        // MANCHAS
-        //--------------------------------------------------
+            n2 * 0.35 +
+            uMusicEnergy * 0.45;
 
         float energyMask =
             smoothstep(
@@ -273,10 +207,6 @@ const fragmentShader = `
                 0.72,
                 energy
             );
-
-        //--------------------------------------------------
-        // COLOR
-        //--------------------------------------------------
 
         vec3 baseColor =
             uColor;
@@ -295,18 +225,10 @@ const fragmentShader = `
                 energyMask
             );
 
-        //--------------------------------------------------
-        // FLASH MUSICAL
-        //--------------------------------------------------
-
         finalColor +=
             brightColor *
             uMusicEnergy *
             0.35;
-
-        //--------------------------------------------------
-        // BORDE CÓSMICO
-        //--------------------------------------------------
 
         finalColor +=
             baseColor *
@@ -317,10 +239,6 @@ const fragmentShader = `
                 uMusicEnergy * 2.5
             );
 
-        //--------------------------------------------------
-        // BRILLO INTERNO
-        //--------------------------------------------------
-
         finalColor +=
             brightColor *
             energyMask *
@@ -329,23 +247,11 @@ const fragmentShader = `
                 uMusicEnergy * 0.35
             );
 
-        //--------------------------------------------------
-        // OPACIDAD
-        //--------------------------------------------------
-
         float alpha =
             0.72 +
-            fresnel * 0.28;
-
-        alpha +=
-            uFocus * 0.12;
-
-        alpha +=
+            fresnel * 0.28 +
+            uFocus * 0.12 +
             uMusicEnergy * 0.08;
-
-        //--------------------------------------------------
-        // OUTPUT
-        //--------------------------------------------------
 
         gl_FragColor =
             vec4(
@@ -357,6 +263,7 @@ const fragmentShader = `
 
 `;
 
+
 //--------------------------------------------------
 // CREAR NÚCLEO
 //--------------------------------------------------
@@ -366,33 +273,15 @@ export function createCoreSphere() {
     const group =
         new THREE.Group();
 
-    //--------------------------------------------------
-    // COLOR INICIAL
-    //--------------------------------------------------
-
     const savedColor =
         initCoreColor();
 
     const color =
-        new THREE.Color(
-            savedColor
-        );
+        new THREE.Color(savedColor);
 
-    originalColor.copy(
-        color
-    );
-
-    currentMusicColor.copy(
-        color
-    );
-
-    targetMusicColor.copy(
-        color
-    );
-
-    //--------------------------------------------------
-    // MATERIAL DEL NÚCLEO
-    //--------------------------------------------------
+    originalColor.copy(color);
+    currentMusicColor.copy(color);
+    targetMusicColor.copy(color);
 
     const sphereMaterial =
         new THREE.ShaderMaterial({
@@ -400,216 +289,130 @@ export function createCoreSphere() {
             uniforms: {
 
                 uColor: {
-
-                    value:
-                        color.clone()
-
+                    value: color.clone()
                 },
 
                 uTime: {
-
                     value: 0
-
                 },
 
                 uFocus: {
-
                     value: 0
-
                 },
 
                 uMusicEnergy: {
-
                     value: 0
-
                 }
 
             },
 
             vertexShader,
-
             fragmentShader,
-
-            transparent:
-                true,
-
-            blending:
-                THREE.AdditiveBlending,
-
-            depthWrite:
-                false,
-
-            side:
-                THREE.FrontSide
+            transparent: true,
+            blending: THREE.AdditiveBlending,
+            depthWrite: false,
+            side: THREE.FrontSide
 
         });
 
-    //--------------------------------------------------
-    // ESFERA
-    //--------------------------------------------------
-
     const sphere =
         new THREE.Mesh(
-
-            new THREE.SphereGeometry(
-                1.08,
-                64,
-                64
-            ),
-
+            new THREE.SphereGeometry(1.08, 64, 64),
             sphereMaterial
-
         );
 
-    group.add(
-        sphere
-    );
-
-    //--------------------------------------------------
-    // GLOW INTERNO
-    //--------------------------------------------------
+    group.add(sphere);
 
     const glowMaterial =
         new THREE.MeshBasicMaterial({
 
-            color:
-                color.clone(),
-
-            transparent:
-                true,
-
-            opacity:
-                0.08,
-
-            blending:
-                THREE.AdditiveBlending,
-
-            depthWrite:
-                false,
-
-            side:
-                THREE.BackSide
+            color: color.clone(),
+            transparent: true,
+            opacity: 0.08,
+            blending: THREE.AdditiveBlending,
+            depthWrite: false,
+            side: THREE.BackSide
 
         });
 
     const glow =
         new THREE.Mesh(
-
-            new THREE.SphereGeometry(
-                1.35,
-                48,
-                48
-            ),
-
+            new THREE.SphereGeometry(1.35, 48, 48),
             glowMaterial
-
         );
 
-    group.add(
-        glow
-    );
-
-    //--------------------------------------------------
-    // HALO EXTERIOR
-    //--------------------------------------------------
+    group.add(glow);
 
     const haloMaterial =
         new THREE.MeshBasicMaterial({
 
-            color:
-                color.clone(),
-
-            transparent:
-                true,
-
-            opacity:
-                0.035,
-
-            blending:
-                THREE.AdditiveBlending,
-
-            depthWrite:
-                false,
-
-            side:
-                THREE.BackSide
+            color: color.clone(),
+            transparent: true,
+            opacity: 0.035,
+            blending: THREE.AdditiveBlending,
+            depthWrite: false,
+            side: THREE.BackSide
 
         });
 
     const halo =
         new THREE.Mesh(
-
-            new THREE.SphereGeometry(
-                1.75,
-                48,
-                48
-            ),
-
+            new THREE.SphereGeometry(1.75, 48, 48),
             haloMaterial
-
         );
 
-    group.add(
-        halo
-    );
+    group.add(halo);
+
+    //--------------------------------------------------
+    // ESCENARIO ESPACIAL GUILLOTINE (ANILLO ORBITAL)
+    //--------------------------------------------------
+
+    const stageRingGeometry =
+        new THREE.TorusGeometry(2.15, 0.014, 16, 140);
+
+    const stageRingMaterial =
+        new THREE.MeshBasicMaterial({
+
+            color: new THREE.Color("#FF3B9A"),
+            transparent: true,
+            opacity: 0,
+            blending: THREE.AdditiveBlending,
+            depthWrite: false
+
+        });
+
+    const stageRing =
+        new THREE.Mesh(
+            stageRingGeometry,
+            stageRingMaterial
+        );
+
+    stageRing.rotation.x = Math.PI * 0.36;
+    group.add(stageRing);
 
     //--------------------------------------------------
     // PARTÍCULAS
     //--------------------------------------------------
 
-    const particleCount =
-        90;
+    const particleCount = 90;
 
     const positions =
-        new Float32Array(
-            particleCount * 3
-        );
+        new Float32Array(particleCount * 3);
 
-    for (
-        let i = 0;
-        i < particleCount;
-        i++
-    ) {
+    for (let i = 0; i < particleCount; i++) {
 
         const angle =
-            Math.random() *
-            Math.PI *
-            2;
+            Math.random() * Math.PI * 2;
 
         const radius =
-            1.25 +
-            Math.random() *
-            0.75;
+            1.25 + Math.random() * 0.75;
 
         const y =
-            (
-                Math.random() -
-                0.5
-            ) *
-            1.8;
+            (Math.random() - 0.5) * 1.8;
 
-        const x =
-            Math.cos(angle) *
-            radius;
-
-        const z =
-            Math.sin(angle) *
-            radius;
-
-        positions[
-            i * 3
-        ] =
-            x;
-
-        positions[
-            i * 3 + 1
-        ] =
-            y;
-
-        positions[
-            i * 3 + 2
-        ] =
-            z;
+        positions[i * 3] = Math.cos(angle) * radius;
+        positions[i * 3 + 1] = y;
+        positions[i * 3 + 2] = Math.sin(angle) * radius;
 
     }
 
@@ -617,307 +420,136 @@ export function createCoreSphere() {
         new THREE.BufferGeometry();
 
     particleGeometry.setAttribute(
-
         "position",
-
-        new THREE.BufferAttribute(
-            positions,
-            3
-        )
-
+        new THREE.BufferAttribute(positions, 3)
     );
 
     const particleMaterial =
         new THREE.PointsMaterial({
 
-            color:
-                color.clone(),
-
-            size:
-                0.035,
-
-            transparent:
-                true,
-
-            opacity:
-                0.7,
-
-            blending:
-                THREE.AdditiveBlending,
-
-            depthWrite:
-                false
+            color: color.clone(),
+            size: 0.035,
+            transparent: true,
+            opacity: 0.7,
+            blending: THREE.AdditiveBlending,
+            depthWrite: false
 
         });
 
     const particles =
         new THREE.Points(
-
             particleGeometry,
-
             particleMaterial
-
         );
 
-    group.add(
-        particles
-    );
+    group.add(particles);
 
-    //--------------------------------------------------
-    // APLICAR COLOR A TODO EL NÚCLEO
-    //--------------------------------------------------
-
-    function applyColor(
-        newColor
-    ) {
+    function applyColor(newColor) {
 
         const threeColor =
-            new THREE.Color(
-                newColor
-            );
+            new THREE.Color(newColor);
 
-        sphereMaterial
-            .uniforms
-            .uColor
-            .value
-            .copy(
-                threeColor
-            );
-
-        glow.material.color.copy(
-            threeColor
-        );
-
-        halo.material.color.copy(
-            threeColor
-        );
-
-        particles.material.color.copy(
-            threeColor
-        );
+        sphereMaterial.uniforms.uColor.value.copy(threeColor);
+        glow.material.color.copy(threeColor);
+        halo.material.color.copy(threeColor);
+        particles.material.color.copy(threeColor);
+        stageRing.material.color.copy(threeColor);
 
     }
 
-    //--------------------------------------------------
-    // CAMBIAR COLOR NORMAL
-    //--------------------------------------------------
+    function setColor(newColor) {
 
-    function setColor(
-        newColor
-    ) {
-
-        applyColor(
-            newColor
-        );
-
-        originalColor.set(
-            newColor
-        );
+        applyColor(newColor);
+        originalColor.set(newColor);
 
     }
-
-    //--------------------------------------------------
-    // SIGUIENTE COLOR
-    //--------------------------------------------------
 
     function changeColor() {
 
-        const newColor =
-            nextCoreColor();
+        const newColor = nextCoreColor();
 
-        setColor(
-            newColor
-        );
-
-        // Actualizar inmediatamente los colores visuales
-        currentMusicColor.copy(
-            new THREE.Color(newColor)
-        );
-
-        targetMusicColor.copy(
-            new THREE.Color(newColor)
-        );
+        setColor(newColor);
+        currentMusicColor.copy(new THREE.Color(newColor));
+        targetMusicColor.copy(new THREE.Color(newColor));
 
     }
 
-    //--------------------------------------------------
-    // CONFIGURAR COLORES DE MÚSICA
-    //--------------------------------------------------
+    function setMusicColors(colors) {
 
-    function setMusicColors(
-        colors
-    ) {
-
-        if (
-            !Array.isArray(colors) ||
-            colors.length === 0
-        ) {
-
+        if (!Array.isArray(colors) || colors.length === 0) {
             return;
-
         }
 
         musicColors =
-            colors.map(
-                color =>
-                    new THREE.Color(color)
-            );
+            colors.map(c => new THREE.Color(c));
 
         musicColorIndex = 0;
-
         musicColorTimer = 0;
-
         lastMusicUpdate = performance.now();
-
         hasMusicColor = true;
 
-        currentMusicColor.copy(
-            musicColors[0]
-        );
+        currentMusicColor.copy(musicColors[0]);
+        targetMusicColor.copy(musicColors[0]);
 
-        targetMusicColor.copy(
-            musicColors[0]
-        );
-
-        applyColor(
-            currentMusicColor
-        );
+        applyColor(currentMusicColor);
 
     }
 
-    //--------------------------------------------------
-    // SIGUIENTE COLOR MUSICAL
-    //--------------------------------------------------
-
     function nextMusicColor() {
 
-        if (
-            musicColors.length <= 1
-        ) {
-
+        if (musicColors.length <= 1) {
             return;
-
         }
 
         musicColorIndex++;
 
-        if (
-            musicColorIndex >=
-            musicColors.length
-        ) {
-
+        if (musicColorIndex >= musicColors.length) {
             musicColorIndex = 0;
-
         }
 
-        targetMusicColor.copy(
-            musicColors[
-            musicColorIndex
-            ]
-        );
+        targetMusicColor.copy(musicColors[musicColorIndex]);
 
     }
-
-    //--------------------------------------------------
-    // RESTAURAR COLOR ORIGINAL
-    //--------------------------------------------------
 
     function resetMusicColors() {
 
         hasMusicColor = false;
-
         musicColors = [];
-
         musicColorIndex = 0;
-
         musicColorTimer = 0;
 
-        targetMusicColor.copy(
-            originalColor
-        );
+        targetMusicColor.copy(originalColor);
+        currentMusicColor.copy(originalColor);
 
-        currentMusicColor.copy(
-            originalColor
-        );
-
-        applyColor(
-            originalColor
-        );
+        applyColor(originalColor);
 
     }
-
-    //--------------------------------------------------
-    // UPDATE
-    //--------------------------------------------------
 
     function update() {
 
         const time =
-            performance.now() *
-            0.001;
-
-        //--------------------------------------------------
-        // AUDIO
-        //--------------------------------------------------
+            performance.now() * 0.001;
 
         const audio =
             musicVisualizerMode
-
                 ? getAudioData()
+                : { bass: 0, mid: 0, treble: 0, overall: 0 };
 
-                : {
-
-                    bass: 0,
-                    mid: 0,
-                    treble: 0,
-                    overall: 0
-
-                };
-
-        //--------------------------------------------------
-        // BANDAS
-        //--------------------------------------------------
-
-        const bass =
-            audio.bass;
-
-        const mid =
-            audio.mid;
-
-        const treble =
-            audio.treble;
-
-        const overall =
-            audio.overall;
-
-        //--------------------------------------------------
-        // BOOM
-        //--------------------------------------------------
+        const bass = audio.bass;
+        const mid = audio.mid;
+        const treble = audio.treble;
+        const overall = audio.overall;
 
         const bassBoom =
-            Math.pow(
-                bass,
-                1.35
-            );
-
-        //--------------------------------------------------
-        // ENERGÍA TOTAL
-        //--------------------------------------------------
+            Math.pow(bass, 1.35);
 
         const musicEnergy =
             Math.min(
-
                 1,
-
                 bassBoom * 0.70 +
                 mid * 0.20 +
                 overall * 0.10
-
             );
-
-        //--------------------------------------------------
-        // COLOR MUSICAL
-        //--------------------------------------------------
 
         if (
             musicVisualizerMode &&
@@ -926,468 +558,236 @@ export function createCoreSphere() {
         ) {
 
             const now = performance.now();
-
-            const deltaTime =
-                (now - lastMusicUpdate) / 1000;
-
+            const deltaTime = (now - lastMusicUpdate) / 1000;
             lastMusicUpdate = now;
-
             musicColorTimer += deltaTime;
 
-            //--------------------------------------------------
-            // CAMBIO DE COLOR
-            //--------------------------------------------------
-
-            if (
-                musicColorTimer >=
-                MUSIC_COLOR_CHANGE_TIME
-            ) {
+            if (musicColorTimer >= MUSIC_COLOR_CHANGE_TIME) {
 
                 musicColorTimer = 0;
-
                 nextMusicColor();
 
             }
-
-            //--------------------------------------------------
-            // TRANSICIÓN
-            //--------------------------------------------------
 
             currentMusicColor.lerp(
                 targetMusicColor,
                 MUSIC_COLOR_SMOOTH
             );
 
-            applyColor(
-                currentMusicColor
-            );
+            applyColor(currentMusicColor);
 
         }
         else {
-
-            //--------------------------------------------------
-            // VOLVER AL COLOR NORMAL
-            //--------------------------------------------------
 
             currentMusicColor.lerp(
                 targetMusicColor,
                 0.025
             );
 
-            if (
-                !hasMusicColor
-            ) {
+            if (!hasMusicColor) {
 
-                applyColor(
-                    currentMusicColor
-                );
+                applyColor(currentMusicColor);
 
             }
 
         }
 
-        //--------------------------------------------------
-        // SHADER
-        //--------------------------------------------------
+        sphereMaterial.uniforms.uTime.value = time;
 
-        sphereMaterial
-            .uniforms
-            .uTime
-            .value =
-            time;
-
-        sphereMaterial
-            .uniforms
-            .uMusicEnergy
-            .value +=
-
+        sphereMaterial.uniforms.uMusicEnergy.value +=
             (
                 musicEnergy -
+                sphereMaterial.uniforms.uMusicEnergy.value
+            ) * 0.22;
 
-                sphereMaterial
-                    .uniforms
-                    .uMusicEnergy
-                    .value
+        const targetFocus = focus ? 1 : 0;
 
-            ) *
-            0.22;
-
-        //--------------------------------------------------
-        // FOCUS
-        //--------------------------------------------------
-
-        const targetFocus =
-            focus
-                ? 1
-                : 0;
-
-        sphereMaterial
-            .uniforms
-            .uFocus
-            .value +=
-
+        sphereMaterial.uniforms.uFocus.value +=
             (
                 targetFocus -
+                sphereMaterial.uniforms.uFocus.value
+            ) * 0.06;
 
-                sphereMaterial
-                    .uniforms
-                    .uFocus
-                    .value
+        const pulseSpeed = focus ? 1.4 : 1.8;
+        const pulseAmount = focus ? 0.045 : 0.018;
 
-            ) *
-            0.06;
-
-//--------------------------------------------------
-// PULSO NORMAL
-// Desactivado durante Guillotine.
-// La reacción musical se mantiene separada.
-//--------------------------------------------------
-
-const pulseSpeed =
-    focus
-        ? 1.4
-        : 1.8;
-
-const pulseAmount =
-    focus
-        ? 0.045
-        : 0.018;
-
-const normalPulse =
-    guillotineMode
-        ? 0
-        : Math.sin(
-            time *
-            pulseSpeed
-        ) *
-        pulseAmount;
-
-        //--------------------------------------------------
-        // PULSO MUSICAL
-        //--------------------------------------------------
+        const normalPulse =
+            guillotineMode
+                ? 0
+                : Math.sin(time * pulseSpeed) * pulseAmount;
 
         const musicPulse =
             musicVisualizerMode
-
-                ? bassBoom * 0.34
-
+                ? bassBoom * (guillotineMode ? 0.42 : 0.34)
                 : 0;
 
-        //--------------------------------------------------
-        // PULSO FINAL
-        //--------------------------------------------------
-
-        const pulse =
-            1 +
-            normalPulse +
-            musicPulse;
-
-        sphere.scale.setScalar(
-            pulse
-        );
-
-        //--------------------------------------------------
-        // GLOW
-        //--------------------------------------------------
+        sphere.scale.setScalar(1 + normalPulse + musicPulse);
 
         const targetGlow =
             guillotineMode
-
-                ? 1.28
-
+                ? 1.34 + bassBoom * 0.22
                 : musicVisualizerMode
-
-                    ? 1.04 +
-                    overall * 0.28 +
-                    bassBoom * 0.18
-
+                    ? 1.04 + overall * 0.28 + bassBoom * 0.18
                     : focus
-
                         ? 1.16
-
                         : 1.04;
 
-        glow.scale.x +=
-            (
-                targetGlow -
-                glow.scale.x
-            ) *
-            0.07;
-
-        glow.scale.y +=
-            (
-                targetGlow -
-                glow.scale.y
-            ) *
-            0.07;
-
-        glow.scale.z +=
-            (
-                targetGlow -
-                glow.scale.z
-            ) *
-            0.07;
-
-        //--------------------------------------------------
-        // HALO
-        //--------------------------------------------------
+        glow.scale.x += (targetGlow - glow.scale.x) * 0.07;
+        glow.scale.y += (targetGlow - glow.scale.y) * 0.07;
+        glow.scale.z += (targetGlow - glow.scale.z) * 0.07;
 
         const targetHalo =
             guillotineMode
-
-                ? 1.22
-
+                ? 1.30 + overall * 0.20
                 : musicVisualizerMode
-
-                    ? 1.02 +
-                    overall * 0.18 +
-                    bassBoom * 0.14
-
+                    ? 1.02 + overall * 0.18 + bassBoom * 0.14
                     : focus
-
                         ? 1.12
-
                         : 1.02;
 
-        halo.scale.x +=
-            (
-                targetHalo -
-                halo.scale.x
-            ) *
-            0.06;
-
-        halo.scale.y +=
-            (
-                targetHalo -
-                halo.scale.y
-            ) *
-            0.06;
-
-        halo.scale.z +=
-            (
-                targetHalo -
-                halo.scale.z
-            ) *
-            0.06;
-
-        //--------------------------------------------------
-        // OPACIDAD GLOW
-        //--------------------------------------------------
+        halo.scale.x += (targetHalo - halo.scale.x) * 0.06;
+        halo.scale.y += (targetHalo - halo.scale.y) * 0.06;
+        halo.scale.z += (targetHalo - halo.scale.z) * 0.06;
 
         const targetGlowOpacity =
             guillotineMode
-
-                ? 0.16
-
+                ? 0.20 + bassBoom * 0.12
                 : musicVisualizerMode
-
-                    ? 0.075 +
-                    overall * 0.09 +
-                    bassBoom * 0.10
-
+                    ? 0.075 + overall * 0.09 + bassBoom * 0.10
                     : focus
-
                         ? 0.14
-
                         : 0.075;
 
         glow.material.opacity +=
-            (
-                targetGlowOpacity -
-                glow.material.opacity
-            ) *
-            0.08;
-
-        //--------------------------------------------------
-        // OPACIDAD HALO
-        //--------------------------------------------------
+            (targetGlowOpacity - glow.material.opacity) * 0.08;
 
         const targetHaloOpacity =
             guillotineMode
-
-                ? 0.08
-
+                ? 0.11 + treble * 0.06
                 : musicVisualizerMode
-
-                    ? 0.035 +
-                    overall * 0.04 +
-                    bassBoom * 0.055
-
+                    ? 0.035 + overall * 0.04 + bassBoom * 0.055
                     : focus
-
                         ? 0.06
-
                         : 0.035;
 
         halo.material.opacity +=
-            (
-                targetHaloOpacity -
-                halo.material.opacity
-            ) *
-            0.06;
+            (targetHaloOpacity - halo.material.opacity) * 0.06;
 
-        //--------------------------------------------------
-        // PARTÍCULAS
-        //--------------------------------------------------
+        // Anillo del escenario Guillotine
+        const targetRingOpacity =
+            guillotineMode
+                ? 0.45 + bassBoom * 0.40
+                : 0;
+
+        stageRing.material.opacity +=
+            (targetRingOpacity - stageRing.material.opacity) * 0.08;
+
+        const targetRingScale =
+            guillotineMode
+                ? 1 + bassBoom * 0.14
+                : 0.85;
+
+        stageRing.scale.setScalar(
+            stageRing.scale.x + (targetRingScale - stageRing.scale.x) * 0.1
+        );
+
+        if (guillotineMode) {
+
+            stageRing.rotation.z += 0.004 + treble * 0.01;
+            stageRing.rotation.y += 0.002;
+
+        }
 
         particles.rotation.y +=
-
             guillotineMode
-
-                ? 0.004
-
+                ? 0.005 + mid * 0.005
                 : musicVisualizerMode
-
-                    ? 0.001 +
-                    mid * 0.006 +
-                    bassBoom * 0.003
-
+                    ? 0.001 + mid * 0.006 + bassBoom * 0.003
                     : focus
-
                         ? 0.0025
-
                         : 0.001;
 
         particles.rotation.x +=
-
             guillotineMode
-
-                ? 0.001
-
+                ? 0.0015 + treble * 0.002
                 : musicVisualizerMode
-
-                    ? 0.0004 +
-                    treble * 0.0025 +
-                    bassBoom * 0.001
-
-                    : 0.0004;
-
-        //--------------------------------------------------
-        // TAMAÑO DE PARTÍCULAS
-        //--------------------------------------------------
+                    ? 0.0004 + treble * 0.0025 + bassBoom * 0.001
+                    : focus
+                        ? 0.0025
+                        : 0.0004;
 
         const targetParticleSize =
             musicVisualizerMode
-
-                ? 0.035 +
-                bassBoom * 0.035 +
-                treble * 0.025
-
+                ? 0.035 + bassBoom * 0.04 + treble * 0.025
                 : 0.035;
 
         particles.material.size +=
-            (
-                targetParticleSize -
-                particles.material.size
-            ) *
-            0.12;
-
-        //--------------------------------------------------
-        // OPACIDAD DE PARTÍCULAS
-        //--------------------------------------------------
+            (targetParticleSize - particles.material.size) * 0.12;
 
         const targetParticleOpacity =
             musicVisualizerMode
-
-                ? 0.7 +
-                bassBoom * 0.25 +
-                treble * 0.15
-
+                ? 0.7 + bassBoom * 0.25 + treble * 0.15
                 : 0.7;
 
         particles.material.opacity +=
-            (
-                targetParticleOpacity -
-                particles.material.opacity
-            ) *
-            0.12;
-
-        //--------------------------------------------------
-        // ROTACIÓN DEL NÚCLEO
-        //--------------------------------------------------
+            (targetParticleOpacity - particles.material.opacity) * 0.12;
 
         group.rotation.y +=
-
             focus
-
                 ? 0.0015
-
                 : musicVisualizerMode
-
-                    ? 0.0005 +
-                    mid * 0.002
-
+                    ? 0.0005 + mid * 0.002
                     : 0.0005;
 
     }
 
-    //--------------------------------------------------
-    // API
-    //--------------------------------------------------
-
     return {
 
-        object:
-            group,
+        object: group,
 
         focus() {
 
-            focus =
-                true;
+            focus = true;
 
         },
 
         unfocus() {
 
-            focus =
-                false;
+            focus = false;
 
         },
 
         startGuillotine() {
 
-            guillotineMode =
-                true;
+            guillotineMode = true;
+            setMusicColors(GUILLOTINE_COLORS);
 
         },
 
         stopGuillotine() {
 
-            guillotineMode =
-                false;
+            guillotineMode = false;
+            resetMusicColors();
 
         },
 
         startMusicVisualizer() {
 
-            musicVisualizerMode =
-                true;
+            musicVisualizerMode = true;
 
         },
 
         stopMusicVisualizer() {
 
-            musicVisualizerMode =
-                false;
+            musicVisualizerMode = false;
 
         },
 
-        //----------------------------------
-        // MÚSICA
-        //----------------------------------
-
         setMusicColors,
-
         resetMusicColors,
-
-        //----------------------------------
-        // COLOR NORMAL
-        //----------------------------------
-
         changeColor,
-
         setColor,
-        
+
         getColor() {
 
             return sphereMaterial
