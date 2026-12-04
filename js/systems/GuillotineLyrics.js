@@ -19,35 +19,35 @@ const timeline = [
     // PRIMER VERSO
     //==================================================
 
-    { start: 9.80, end: 13.00, side: "left", text: "Sleep on me" },
-    { start: 14.10, end: 16.00, side: "right", text: "Feel the rhythm in my chest" },
-    { start: 16.10, end: 20.40, side: "right", text: "Just breathe" },
-    { start: 19.80, end: 22.39, side: "left", text: "I will stay" },
-    { start: 23.90, end: 26.00, side: "right", text: "So the lantern in your heart" },
-    { start: 26.10, end: 27.00, side: "right", text: "won't fade" },
+    { start: 10.30, end: 13.20, side: "left", text: "Sleep on me" },
+    { start: 13.20, end: 16.48, side: "right", text: "Feel the rhythm in my chest" },
+    { start: 16.48, end: 17.48, side: "right", text: "Just breathe" },
+    { start: 18.00, end: 22.72, side: "left", text: "I will stay" },
+    { start: 23.68, end: 26.40, side: "right", text: "So the lantern in your heart" },
+    { start: 26.40, end: 27.20, side: "right", text: "won't fade" },
 
     //==================================================
     // PRIMER ESTRIBILLO
     //==================================================
 
-    { start: 27.90, end: 30.00, side: "left", text: "The secrets you tell me" },
-    { start: 30.49, end: 32.08, side: "right", text: "I'll take to my grave" },
-    { start: 32.80, end: 34.68, side: "left", text: "There's bones in my closet" },
-    { start: 35.32, end: 36.74, side: "right", text: "But you hang stuff anyway" },
-    { start: 37.90, end: 39.79, side: "left", text: "And if you have nightmares" },
-    { start: 40.08, end: 41.79, side: "right", text: "We'll dance on the bed" },
-    { start: 42.80, end: 44.80, side: "left", text: "I know that you love me" },
-    { start: 45.09, end: 45.62, side: "left", text: "love me" },
-    { start: 46.31, end: 47.89, side: "right", text: "Even when I lose my head" },
+    { start: 27.20, end: 30.22, side: "left", text: "The secrets you tell me" },
+    { start: 30.36, end: 32.30, side: "right", text: "I'll take to my grave" },
+    { start: 32.30, end: 34.78, side: "left", text: "There's bones in my closet" },
+    { start: 35.34, end: 37.00, side: "right", text: "But you hang stuff anyway" },
+    { start: 37.00, end: 39.74, side: "left", text: "And if you have nightmares" },
+    { start: 40.46, end: 41.82, side: "right", text: "We'll dance on the bed" },
+    { start: 41.82, end: 44.86, side: "left", text: "I know that you'll love me" },
+    { start: 45.08, end: 46.04, side: "left", text: "love me" },
+    { start: 46.04, end: 48.44, side: "right", text: "Even when I lose my head" },
 
     //==================================================
     // GUILLOTINE 1 Y 2
     //==================================================
 
-    { start: 48.60, end: 49.28, side: "left", text: "Guillotine" },
-    { start: 53.32, end: 54.34, side: "right", text: "Guillotine" },
-    { start: 55.93, end: 57.89, side: "left", text: "Even when I lose my head" },
-    { start: 58.23, end: 59.28, side: "right", text: "Guillotine" },
+    { start: 48.84, end: 49.44, side: "left", text: "Guillotine" },
+    { start: 53.46, end: 54.68, side: "right", text: "Guillotine" },
+    { start: 54.68, end: 58.18, side: "left", text: "Even when I lose my head" },
+    { start: 58.22, end: 59.88, side: "right", text: "Guillotine" },
 
     //==================================================
     // VOCALIZACIONES UNIFICADAS
@@ -145,31 +145,22 @@ const timeline = [
     // GUILLOTINE 3 Y 4 / SEGUNDO VERSO Y ESTRIBILLO
     //==================================================
 
-    { start: 103.09, end: 105.02, side: "left", text: "Guillotine" },
-    { start: 105.69, end: 108.00, side: "right", text: "Even when I lose my head" },
-    { start: 108.76, end: 111.38, side: "left", text: "Kiss my lips" },
-    { start: 112.94, end: 114.00, side: "right", text: "Feel the rhythm of your heart" },
-    { start: 114.90, end: 116.27, side: "right", text: "And hips" },
-    { start: 118.50, end: 121.29, side: "left", text: "I will pray" },
-    { start: 122.70, end: 125.08, side: "right", text: "So the castle that we've built" },
-    { start: 125.19, end: 126.00, side: "right", text: "Won't cave" },
+    { start: 99.88, end: 107.90, side: "left", text: "Even when I lose my head" },
+    { start: 110.16, end: 116.42, side: "right", text: "Feel the rhythm of your heart and hips" },
+    { start: 119.14, end: 121.64, side: "left", text: "I will pray" },
+    { start: 121.94, end: 126.00, side: "right", text: "So the castle that we built won't give" },
 
-    { start: 126.80, end: 129.01, side: "left", text: "The secrets you tell me" },
-    { start: 126.80, end: 130.35, side: "bottom", text: "secrets you tell me" },
-    { start: 129.12, end: 131.46, side: "right", text: "I'll take to my grave" },
-    { start: 130.84, end: 133.00, side: "bottom", text: "take to my grave" },
-    { start: 131.60, end: 133.85, side: "left", text: "There's bones in my closet" },
-    { start: 133.92, end: 135.73, side: "right", text: "But you hang stuff anyway" },
-    { start: 136.53, end: 138.81, side: "left", text: "And if you have nightmares" },
-    { start: 138.86, end: 140.95, side: "right", text: "We'll dance on the bed" },
-    { start: 141.36, end: 143.24, side: "left", text: "I know that you love me" },
-    { start: 143.62, end: 144.70, side: "left", text: "love me" },
-    { start: 144.72, end: 146.82, side: "right", text: "Even when I lose my head" },
+    { start: 126.64, end: 128.98, side: "left", text: "The secrets you tell me" },
+    { start: 129.42, end: 130.90, side: "right", text: "I'll take to my grave" },
+    { start: 131.72, end: 133.68, side: "left", text: "There's bones in my closet" },
+    { start: 134.30, end: 135.72, side: "right", text: "But you hang stuff anyway" },
+    { start: 135.72, end: 138.50, side: "left", text: "And if you have nightmares" },
+    { start: 139.02, end: 140.66, side: "right", text: "We'll dance on the bed" },
+    { start: 140.66, end: 143.68, side: "left", text: "I know that you'll love me" },
+    { start: 143.68, end: 144.86, side: "left", text: "love me" },
+    { start: 144.86, end: 147.16, side: "right", text: "Even when I lose my head" },
 
-    { start: 147.20, end: 148.18, side: "left", text: "Guillotine" },
-    { start: 152.13, end: 153.16, side: "right", text: "Guillotine" },
-    { start: 154.73, end: 156.64, side: "left", text: "Even when I lose my head" },
-    { start: 157.45, end: 158.12, side: "left", text: "Guillotine" },
+    { start: 147.44, end: 148.08, side: "left", text: "Guillotine" },
 
     //==================================================
     // ÚLTIMO ESTRIBILLO Y OUTRO
@@ -187,26 +178,18 @@ const timeline = [
     { start: 182.70, end: 184.80, side: "right", text: "Guillotine" },
     { start: 184.80, end: 188.00, side: "left", text: "Even when I lose my head" },
 
-    { start: 188.00, end: 192.80, side: "left", text: "You fill me up, you fill me up" },
-    { start: 192.80, end: 196.80, side: "right", text: "You set my soul ablaze" },
-    { start: 196.80, end: 201.50, side: "left", text: "You fill me up, you fill me up" },
-    { start: 201.50, end: 205.50, side: "right", text: "Your love is so amazing" },
-    { start: 201.79, end: 203.78, side: "right", text: "Guillotine" },
-    { start: 204.49, end: 207.25, side: "right", text: "Even when I lose my head" },
-    { start: 205.50, end: 210.20, side: "left", text: "You fill me up, you fill me up" },
-    { start: 207.73, end: 208.71, side: "left", text: "You fill me up" },
-    { start: 208.79, end: 210.08, side: "left", text: "you fill me up" },
-    { start: 210.12, end: 211.94, side: "right", text: "You set my soul ablaze" },
-    { start: 210.20, end: 214.00, side: "right", text: "You set my soul ablaze" },
-    { start: 212.59, end: 213.63, side: "left", text: "You fill me up" },
-    { start: 213.69, end: 214.88, side: "left", text: "you fill me up" },
-    { start: 214.00, end: 217.00, side: "left", text: "You fill me up even when I lose my head" },
-    { start: 214.99, end: 216.85, side: "right", text: "Your love is so amazing" },
-    { start: 217.47, end: 218.51, side: "left", text: "You fill me up" },
-    { start: 218.59, end: 219.85, side: "left", text: "you fill me up" },
-    { start: 219.84, end: 221.71, side: "right", text: "You set my soul ablaze" },
-    { start: 222.38, end: 223.59, side: "left", text: "You fill me up" },
-    { start: 223.98, end: 226.11, side: "left", text: "even when I lose my head" }
+    { start: 215.76, end: 216.98, side: "left", text: "It's so amazing" },
+    { start: 216.98, end: 219.94, side: "right", text: "You fill me up, you fill me up" },
+    { start: 219.94, end: 222.08, side: "left", text: "You set my soul ablaze" },
+    { start: 222.20, end: 223.84, side: "right", text: "You fill me up" },
+    { start: 223.84, end: 226.52, side: "left", text: "You've been what I was about to do" },
+    { start: 246.28, end: 247.84, side: "right", text: "You fill me up, you fill me up" },
+    { start: 249.22, end: 251.20, side: "left", text: "You set my soul ablaze" },
+    { start: 251.20, end: 253.92, side: "right", text: "You fill me up, you fill me up" },
+    { start: 253.92, end: 257.62, side: "left", text: "You feel me up" },
+    { start: 257.64, end: 258.74, side: "right", text: "you feel me up" },
+    { start: 258.86, end: 260.86, side: "left", text: "You set my soul ablaze" },
+    { start: 261.00, end: 265.68, side: "right", text: "You feel me up" }
 
 ];
 
