@@ -54,7 +54,8 @@ import {
 } from "../systems/WordInteraction.js";
 
 import {
-    createGuillotineLyrics
+    createGuillotineLyrics,
+    setGuillotineEnergyListener
 } from "../systems/GuillotineLyrics.js";
 
 import {
@@ -214,7 +215,7 @@ export function initScene() {
     );
 
     //--------------------------------------------------
-    // LETRA GUILLOTINE
+    // LETRA GUILLOTINE + REACCIÓN DEL NÚCLEO
     //--------------------------------------------------
 
     guillotineLyrics =
@@ -225,6 +226,25 @@ export function initScene() {
     setupGuillotineLyrics(
         guillotineLyrics
     );
+
+    setGuillotineEnergyListener(mood => {
+
+        if (!core) {
+            return;
+        }
+
+        if (mood === "reset") {
+
+            core.resetMood();
+
+        }
+        else {
+
+            core.setMood(mood);
+
+        }
+
+    });
 
     //--------------------------------------------------
     // CÁMARA

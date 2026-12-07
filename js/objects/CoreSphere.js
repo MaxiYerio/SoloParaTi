@@ -15,6 +15,7 @@ import {
 let focus = false;
 let guillotineMode = false;
 let musicVisualizerMode = false;
+let currentMood = "normal"; // "normal" | "calm" | "intense" | "travis" | "guitar" | "silence"
 
 //--------------------------------------------------
 // PALETA MUSICAL
@@ -48,6 +49,14 @@ const GUILLOTINE_COLORS = [
     "#FF3B9A",
     "#7C3AED"
 ];
+
+const MOOD_PALETTES = {
+    calm: ["#B987FF", "#7C3AED", "#9D4EDD"],
+    intense: ["#FF3B9A", "#FF1E56", "#D946EF"],
+    travis: ["#38BDF8", "#818CF8", "#C084FC"],
+    guitar: ["#A78BFA", "#6366F1", "#E9D5FF"],
+    silence: ["#7C3AED", "#4C1D95", "#A855F7"]
+};
 
 
 //--------------------------------------------------
@@ -525,6 +534,26 @@ export function createCoreSphere() {
 
     }
 
+    function setMood(mood) {
+
+        currentMood = mood || "normal";
+
+        if (!guillotineMode) {
+            return;
+        }
+
+        const palette = MOOD_PALETTES[currentMood] || GUILLOTINE_COLORS;
+        setMusicColors(palette);
+
+    }
+
+    function resetMood() {
+
+        currentMood = "normal";
+        resetMusicColors();
+
+    }
+
     function update() {
 
         const time =
@@ -543,13 +572,25 @@ export function createCoreSphere() {
         const bassBoom =
             Math.pow(bass, 1.35);
 
-        const musicEnergy =
+        const moodBoost =
+            currentMood === "intense"
+                ? 0.24
+                : currentMood === "travis"
+                    ? 0.14
+                    : currentMood === "silence"
+                        ? -0.20
+                        : 0;
+
+        const musicEnergy = Math.max(
+            0,
             Math.min(
                 1,
                 bassBoom * 0.70 +
                 mid * 0.20 +
-                overall * 0.10
-            );
+                overall * 0.10 +
+                moodBoost
+            )
+        );
 
         if (
             musicVisualizerMode &&
@@ -562,7 +603,12 @@ export function createCoreSphere() {
             lastMusicUpdate = now;
             musicColorTimer += deltaTime;
 
-            if (musicColorTimer >= MUSIC_COLOR_CHANGE_TIME) {
+            const changeSpeed =
+                currentMood === "intense"
+                    ? MUSIC_COLOR_CHANGE_TIME * 0.65
+                    : MUSIC_COLOR_CHANGE_TIME;
+
+            if (musicColorTimer >= changeSpeed) {
 
                 musicColorTimer = 0;
                 nextMusicColor();
@@ -608,76 +654,110 @@ export function createCoreSphere() {
                 sphereMaterial.uniforms.uFocus.value
             ) * 0.06;
 
-        const pulseSpeed = focus ? 1.4 : 1.8;
-        const pulseAmount = focus ? 0.045 : 0.018;
+        const pulseSpeed =
+            currentMood === "intense"
+                ? 3.2
+                : currentMood === "travis"
+                    ? 2.3
+                    : currentMood === "guitar"
+                        ? 1.2
+                        : focus
+                            ? 1.4
+                            : 1.8;
+
+        const pulseAmount =
+            currentMood === "silence"
+                ? 0.005
+                : focus
+                    ? 0.045
+                    : 0.018;
 
         const normalPulse =
             guillotineMode
-                ? 0
+                ? Math.sin(time * pulseSpeed) * (pulseAmount * 0.6)
                 : Math.sin(time * pulseSpeed) * pulseAmount;
+
+        const pulseScaleMultiplier =
+            currentMood === "silence"
+                ? 0.08
+                : currentMood === "intense"
+                    ? 0.52
+                    : currentMood === "travis"
+                        ? 0.46
+                        : 0.42;
 
         const musicPulse =
             musicVisualizerMode
-                ? bassBoom * (guillotineMode ? 0.42 : 0.34)
+                ? bassBoom * (guillotineMode ? pulseScaleMultiplier : 0.34)
                 : 0;
 
         sphere.scale.setScalar(1 + normalPulse + musicPulse);
 
         const targetGlow =
-            guillotineMode
-                ? 1.34 + bassBoom * 0.22
-                : musicVisualizerMode
-                    ? 1.04 + overall * 0.28 + bassBoom * 0.18
-                    : focus
-                        ? 1.16
-                        : 1.04;
+            currentMood === "silence"
+                ? 1.02
+                : guillotineMode
+                    ? 1.34 + bassBoom * 0.22
+                    : musicVisualizerMode
+                        ? 1.04 + overall * 0.28 + bassBoom * 0.18
+                        : focus
+                            ? 1.16
+                            : 1.04;
 
         glow.scale.x += (targetGlow - glow.scale.x) * 0.07;
         glow.scale.y += (targetGlow - glow.scale.y) * 0.07;
         glow.scale.z += (targetGlow - glow.scale.z) * 0.07;
 
         const targetHalo =
-            guillotineMode
-                ? 1.30 + overall * 0.20
-                : musicVisualizerMode
-                    ? 1.02 + overall * 0.18 + bassBoom * 0.14
-                    : focus
-                        ? 1.12
-                        : 1.02;
+            currentMood === "silence"
+                ? 1.0
+                : guillotineMode
+                    ? 1.30 + overall * 0.20
+                    : musicVisualizerMode
+                        ? 1.02 + overall * 0.18 + bassBoom * 0.14
+                        : focus
+                            ? 1.12
+                            : 1.02;
 
         halo.scale.x += (targetHalo - halo.scale.x) * 0.06;
         halo.scale.y += (targetHalo - halo.scale.y) * 0.06;
         halo.scale.z += (targetHalo - halo.scale.z) * 0.06;
 
         const targetGlowOpacity =
-            guillotineMode
-                ? 0.20 + bassBoom * 0.12
-                : musicVisualizerMode
-                    ? 0.075 + overall * 0.09 + bassBoom * 0.10
-                    : focus
-                        ? 0.14
-                        : 0.075;
+            currentMood === "silence"
+                ? 0.04
+                : guillotineMode
+                    ? 0.20 + bassBoom * 0.12
+                    : musicVisualizerMode
+                        ? 0.075 + overall * 0.09 + bassBoom * 0.10
+                        : focus
+                            ? 0.14
+                            : 0.075;
 
         glow.material.opacity +=
             (targetGlowOpacity - glow.material.opacity) * 0.08;
 
         const targetHaloOpacity =
-            guillotineMode
-                ? 0.11 + treble * 0.06
-                : musicVisualizerMode
-                    ? 0.035 + overall * 0.04 + bassBoom * 0.055
-                    : focus
-                        ? 0.06
-                        : 0.035;
+            currentMood === "silence"
+                ? 0.02
+                : guillotineMode
+                    ? 0.11 + treble * 0.06
+                    : musicVisualizerMode
+                        ? 0.035 + overall * 0.04 + bassBoom * 0.055
+                        : focus
+                            ? 0.06
+                            : 0.035;
 
         halo.material.opacity +=
             (targetHaloOpacity - halo.material.opacity) * 0.06;
 
         // Anillo del escenario Guillotine
         const targetRingOpacity =
-            guillotineMode
-                ? 0.45 + bassBoom * 0.40
-                : 0;
+            currentMood === "silence"
+                ? 0.08
+                : guillotineMode
+                    ? 0.45 + bassBoom * 0.40
+                    : 0;
 
         stageRing.material.opacity +=
             (targetRingOpacity - stageRing.material.opacity) * 0.08;
@@ -693,7 +773,14 @@ export function createCoreSphere() {
 
         if (guillotineMode) {
 
-            stageRing.rotation.z += 0.004 + treble * 0.01;
+            const ringSpeed =
+                currentMood === "intense"
+                    ? 0.008 + treble * 0.015
+                    : currentMood === "silence"
+                        ? 0.001
+                        : 0.004 + treble * 0.01;
+
+            stageRing.rotation.z += ringSpeed;
             stageRing.rotation.y += 0.002;
 
         }
@@ -717,17 +804,21 @@ export function createCoreSphere() {
                         : 0.0004;
 
         const targetParticleSize =
-            musicVisualizerMode
-                ? 0.035 + bassBoom * 0.04 + treble * 0.025
-                : 0.035;
+            currentMood === "silence"
+                ? 0.022
+                : musicVisualizerMode
+                    ? 0.035 + bassBoom * 0.04 + treble * 0.025
+                    : 0.035;
 
         particles.material.size +=
             (targetParticleSize - particles.material.size) * 0.12;
 
         const targetParticleOpacity =
-            musicVisualizerMode
-                ? 0.7 + bassBoom * 0.25 + treble * 0.15
-                : 0.7;
+            currentMood === "silence"
+                ? 0.25
+                : musicVisualizerMode
+                    ? 0.7 + bassBoom * 0.25 + treble * 0.15
+                    : 0.7;
 
         particles.material.opacity +=
             (targetParticleOpacity - particles.material.opacity) * 0.12;
@@ -760,6 +851,7 @@ export function createCoreSphere() {
         startGuillotine() {
 
             guillotineMode = true;
+            currentMood = "calm";
             setMusicColors(GUILLOTINE_COLORS);
 
         },
@@ -767,9 +859,12 @@ export function createCoreSphere() {
         stopGuillotine() {
 
             guillotineMode = false;
-            resetMusicColors();
+            resetMood();
 
         },
+
+        setMood,
+        resetMood,
 
         startMusicVisualizer() {
 

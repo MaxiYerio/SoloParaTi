@@ -2217,3 +2217,41 @@ body {
     }
 
 }
+
+/*--------------------------------------------------
+  TEXTO BILINGÜE (INGLÉS ARRIBA / ESPAÑOL ABAJO)
+--------------------------------------------------*/
+
+.guillotine-lyric .lyric-en,
+.guillotine-vocal-part .lyric-en {
+
+    display: block;
+
+}
+
+.guillotine-lyric .lyric-es {
+
+    display: block;
+    margin-top: 3px;
+    font-family: "Poppins", sans-serif;
+    font-size: clamp(0.72rem, 1.15vw, 1.05rem);
+    font-weight: 400;
+    letter-spacing: 0.2px;
+    color: rgba(233, 213, 255, 0.84);
+    text-shadow:
+        0 0 8px rgba(0, 0, 0, 0.95),
+        0 0 14px rgba(168, 85, 247, 0.35);
+
+}
+
+.guillotine-vocal-part .lyric-es {
+
+    display: block;
+    margin-top: 4px;
+    font-family: "Poppins", sans-serif;
+    font-size: clamp(0.68rem, 1.1vw, 0.95rem);
+    font-weight: 400;
+    letter-spacing: 0.4px;
+    color: rgba(233, 213, 255, 0.82);
+
+}
