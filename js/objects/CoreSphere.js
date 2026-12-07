@@ -27,6 +27,8 @@ let currentMusicColor = new THREE.Color();
 
 let targetMusicColor = new THREE.Color();
 
+const tempThreeColor = new THREE.Color();
+
 let musicColorIndex = 0;
 
 let musicColorTimer = 0;
@@ -326,7 +328,7 @@ export function createCoreSphere() {
 
     const sphere =
         new THREE.Mesh(
-            new THREE.SphereGeometry(1.08, 64, 64),
+            new THREE.SphereGeometry(1.08, 36, 36),
             sphereMaterial
         );
 
@@ -346,7 +348,7 @@ export function createCoreSphere() {
 
     const glow =
         new THREE.Mesh(
-            new THREE.SphereGeometry(1.35, 48, 48),
+            new THREE.SphereGeometry(1.35, 24, 24),
             glowMaterial
         );
 
@@ -366,7 +368,7 @@ export function createCoreSphere() {
 
     const halo =
         new THREE.Mesh(
-            new THREE.SphereGeometry(1.75, 48, 48),
+            new THREE.SphereGeometry(1.75, 24, 24),
             haloMaterial
         );
 
@@ -377,7 +379,7 @@ export function createCoreSphere() {
     //--------------------------------------------------
 
     const stageRingGeometry =
-        new THREE.TorusGeometry(2.15, 0.014, 16, 140);
+        new THREE.TorusGeometry(2.15, 0.014, 12, 96);
 
     const stageRingMaterial =
         new THREE.MeshBasicMaterial({
@@ -403,7 +405,7 @@ export function createCoreSphere() {
     // PARTÍCULAS
     //--------------------------------------------------
 
-    const particleCount = 90;
+    const particleCount = 72;
 
     const positions =
         new Float32Array(particleCount * 3);
@@ -455,14 +457,17 @@ export function createCoreSphere() {
 
     function applyColor(newColor) {
 
-        const threeColor =
-            new THREE.Color(newColor);
+        if (newColor instanceof THREE.Color) {
+            tempThreeColor.copy(newColor);
+        } else {
+            tempThreeColor.set(newColor);
+        }
 
-        sphereMaterial.uniforms.uColor.value.copy(threeColor);
-        glow.material.color.copy(threeColor);
-        halo.material.color.copy(threeColor);
-        particles.material.color.copy(threeColor);
-        stageRing.material.color.copy(threeColor);
+        sphereMaterial.uniforms.uColor.value.copy(tempThreeColor);
+        glow.material.color.copy(tempThreeColor);
+        halo.material.color.copy(tempThreeColor);
+        particles.material.color.copy(tempThreeColor);
+        stageRing.material.color.copy(tempThreeColor);
 
     }
 
@@ -478,8 +483,8 @@ export function createCoreSphere() {
         const newColor = nextCoreColor();
 
         setColor(newColor);
-        currentMusicColor.copy(new THREE.Color(newColor));
-        targetMusicColor.copy(new THREE.Color(newColor));
+        currentMusicColor.copy(tempThreeColor);
+        targetMusicColor.copy(tempThreeColor);
 
     }
 
@@ -751,7 +756,6 @@ export function createCoreSphere() {
         halo.material.opacity +=
             (targetHaloOpacity - halo.material.opacity) * 0.06;
 
-        // Anillo del escenario Guillotine
         const targetRingOpacity =
             currentMood === "silence"
                 ? 0.08

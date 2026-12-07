@@ -2255,3 +2255,137 @@ body {
     color: rgba(233, 213, 255, 0.82);
 
 }
+
+/*--------------------------------------------------
+  CIERRE ESPECIAL DEL SILENCIO (3:26.28 -> 3:36.13)
+--------------------------------------------------*/
+
+.guillotine-finale-card {
+
+    position: fixed;
+    left: 50%;
+    bottom: clamp(28px, 7vh, 86px);
+    transform: translateX(-50%) translateY(18px);
+    width: min(680px, calc(100vw - 36px));
+    padding: 18px 24px;
+    border-radius: 22px;
+    background:
+        linear-gradient(155deg,
+            rgba(22, 12, 38, 0.72),
+            rgba(10, 5, 20, 0.78));
+    border: 1px solid rgba(216, 180, 254, 0.28);
+    box-shadow:
+        0 0 36px rgba(168, 85, 247, 0.18),
+        0 14px 40px rgba(0, 0, 0, 0.55);
+    text-align: center;
+    opacity: 0;
+    pointer-events: none;
+    transition:
+        opacity 0.55s ease,
+        transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+    z-index: 55;
+
+}
+
+.guillotine-finale-card.show {
+
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+
+}
+
+.guillotine-finale-card.hide {
+
+    opacity: 0;
+    transform: translateX(-50%) translateY(12px);
+
+}
+
+.guillotine-finale-card .finale-en {
+
+    display: block;
+    font-family: "Cormorant Garamond", serif;
+    font-size: clamp(1.35rem, 2.5vw, 2.05rem);
+    font-weight: 600;
+    line-height: 1.22;
+    color: #F3E8FF;
+    text-shadow:
+        0 0 12px rgba(185, 135, 255, 0.45),
+        0 2px 10px rgba(0, 0, 0, 0.95);
+
+}
+
+.guillotine-finale-card .finale-es {
+
+    display: block;
+    margin-top: 6px;
+    font-family: "Poppins", sans-serif;
+    font-size: clamp(0.85rem, 1.35vw, 1.1rem);
+    font-weight: 400;
+    line-height: 1.35;
+    color: rgba(233, 213, 255, 0.86);
+
+}
+
+.finale-dots {
+
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    margin-top: 12px;
+
+}
+
+.finale-dot {
+
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: rgba(216, 180, 254, 0.22);
+    transition: transform 0.25s ease, background 0.25s ease, box-shadow 0.25s ease;
+
+}
+
+.finale-dot.lit {
+
+    background: #E9D5FF;
+    transform: scale(1.25);
+    box-shadow: 0 0 10px rgba(216, 180, 254, 0.9);
+
+}
+
+.finale-hint {
+
+    display: block;
+    margin-top: 8px;
+    font-family: "Poppins", sans-serif;
+    font-size: clamp(0.68rem, 1vw, 0.82rem);
+    letter-spacing: 0.4px;
+    color: rgba(216, 180, 254, 0.58);
+
+}
+
+.guillotine-heartbeat-pulse {
+
+    position: fixed;
+    width: 24px;
+    height: 24px;
+    margin-left: -12px;
+    margin-top: -12px;
+    border-radius: 50%;
+    border: 1.5px solid rgba(233, 213, 255, 0.85);
+    box-shadow: 0 0 18px rgba(185, 135, 255, 0.65);
+    opacity: 0.9;
+    pointer-events: none;
+    transform: scale(0.3);
+    transition: transform 680ms cubic-bezier(0.16, 1, 0.3, 1), opacity 680ms ease-out;
+    z-index: 54;
+
+}
+
+.guillotine-heartbeat-pulse.expand {
+
+    transform: scale(5.2);
+    opacity: 0;
+
+}

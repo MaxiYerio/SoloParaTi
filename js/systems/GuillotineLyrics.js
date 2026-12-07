@@ -21,16 +21,44 @@ let onEnergyChangeCallback = null;
 let currentMood = "calm";
 
 //--------------------------------------------------
-// HELPER DE VOCALIZACIONES CON TRADUCCIÓN
+// HELPER DE VOCALIZACIONES (SIN SUBTÍTULO)
 //--------------------------------------------------
 
 function buildVocalBlock(parts) {
     return parts.map(p => ({
         text: p.text,
-        es: p.es || "ritmo",
+        es: "",
         time: p.time
     }));
 }
+
+//--------------------------------------------------
+// MENSAJE FINAL Y MINIJUEGO DE SILENCIO (3:26.28 -> 3:36.13)
+//--------------------------------------------------
+
+const FINALE_WINDOW = {
+    start: 206.28,
+    end: 216.13
+};
+
+const FINALE_BEATS = [
+    {
+        en: "Even when everything went quiet, I stayed on the line with you.",
+        es: "Incluso cuando todo quedó en silencio, me quedé en la llamada con vos."
+    },
+    {
+        en: "Three hours of breathing room when you finally got to rest.",
+        es: "Tres horas de respiro cuando por fin pudiste descansar."
+    },
+    {
+        en: "Before we were anything, I already wanted to be there.",
+        es: "Antes de ser nada, ya quería estar ahí."
+    },
+    {
+        en: "Still right here, keeping watch over your light.",
+        es: "Sigo acá mismo, cuidando tu luz."
+    }
+];
 
 const timeline = [
 
@@ -75,46 +103,46 @@ const timeline = [
         start: 49.57,
         side: "bottom",
         parts: buildVocalBlock([
-            { text: "bum", es: "bum", time: 49.57 },
+            { text: "bum", time: 49.57 },
             { text: "bidity", time: 50.05 },
-            { text: "bum", es: "bum", time: 50.43 },
-            { text: "bum", es: "bum", time: 50.72 },
+            { text: "bum", time: 50.43 },
+            { text: "bum", time: 50.72 },
             { text: "buddy", time: 51.00 },
-            { text: "bum", es: "bum", time: 51.47 },
+            { text: "bum", time: 51.47 },
             { text: "bidity", time: 51.86 },
-            { text: "bum", es: "bum", time: 52.35 },
-            { text: "bum", es: "bum", time: 52.63 },
+            { text: "bum", time: 52.35 },
+            { text: "bum", time: 52.63 },
             { text: "buddy", time: 52.94 },
 
-            { text: "bum", es: "bum", time: 54.44 },
+            { text: "bum", time: 54.44 },
             { text: "bidity", time: 54.85 },
-            { text: "bum", es: "bum", time: 55.34 },
-            { text: "bum", es: "bum", time: 55.64 },
+            { text: "bum", time: 55.34 },
+            { text: "bum", time: 55.64 },
 
-            { text: "bum", es: "bum", time: 59.35 },
+            { text: "bum", time: 59.35 },
             { text: "bidity", time: 59.76 },
-            { text: "bum", es: "bum", time: 60.24 },
-            { text: "bum", es: "bum", time: 60.56 },
+            { text: "bum", time: 60.24 },
+            { text: "bum", time: 60.56 },
             { text: "buddy", time: 60.85 },
-            { text: "bum", es: "bum", time: 61.24 },
+            { text: "bum", time: 61.24 },
             { text: "bidity", time: 61.63 },
-            { text: "bum", es: "bum", time: 62.05 },
-            { text: "bum", es: "bum", time: 62.35 },
+            { text: "bum", time: 62.05 },
+            { text: "bum", time: 62.35 },
             { text: "buddy", time: 62.66 },
 
-            { text: "bum", es: "bum", time: 63.12 },
-            { text: "bum", es: "bum", time: 63.45 },
-            { text: "bah", es: "bah", time: 63.85 },
-            { text: "bum", es: "bum", time: 64.25 },
+            { text: "bum", time: 63.12 },
+            { text: "bum", time: 63.45 },
+            { text: "bah", time: 63.85 },
+            { text: "bum", time: 64.25 },
             { text: "bidity", time: 64.72 },
-            { text: "bum", es: "bum", time: 65.17 },
-            { text: "bum", es: "bum", time: 65.45 },
+            { text: "bum", time: 65.17 },
+            { text: "bum", time: 65.45 },
 
             { text: "buddy", time: 65.81 },
-            { text: "bum", es: "bum", time: 66.15 },
+            { text: "bum", time: 66.15 },
             { text: "bidity", time: 66.55 },
-            { text: "bum", es: "bum", time: 67.06 },
-            { text: "bum", es: "bum", time: 67.39 },
+            { text: "bum", time: 67.06 },
+            { text: "bum", time: 67.39 },
             { text: "buddy", time: 67.66 }
         ])
     },
@@ -158,46 +186,46 @@ const timeline = [
         start: 108.26,
         side: "bottom",
         parts: buildVocalBlock([
-            { text: "bum", es: "bum", time: 108.26 },
+            { text: "bum", time: 108.26 },
             { text: "bidity", time: 108.71 },
-            { text: "bum", es: "bum", time: 109.20 },
-            { text: "bum", es: "bum", time: 109.51 },
+            { text: "bum", time: 109.20 },
+            { text: "bum", time: 109.51 },
             { text: "buddy", time: 109.79 },
-            { text: "bum", es: "bum", time: 110.22 },
+            { text: "bum", time: 110.22 },
             { text: "bidity", time: 110.62 },
-            { text: "bum", es: "bum", time: 111.11 },
-            { text: "bum", es: "bum", time: 111.40 },
+            { text: "bum", time: 111.11 },
+            { text: "bum", time: 111.40 },
             { text: "buddy", time: 111.71 },
 
-            { text: "bum", es: "bum", time: 113.22 },
+            { text: "bum", time: 113.22 },
             { text: "bidity", time: 113.59 },
-            { text: "bum", es: "bum", time: 114.11 },
-            { text: "bum", es: "bum", time: 114.42 },
+            { text: "bum", time: 114.11 },
+            { text: "bum", time: 114.42 },
 
-            { text: "bum", es: "bum", time: 118.11 },
+            { text: "bum", time: 118.11 },
             { text: "bidity", time: 118.53 },
-            { text: "bum", es: "bum", time: 119.00 },
-            { text: "bum", es: "bum", time: 119.31 },
+            { text: "bum", time: 119.00 },
+            { text: "bum", time: 119.31 },
             { text: "buddy", time: 119.62 },
-            { text: "bum", es: "bum", time: 120.02 },
+            { text: "bum", time: 120.02 },
             { text: "bidity", time: 120.32 },
-            { text: "bum", es: "bum", time: 120.82 },
-            { text: "bum", es: "bum", time: 121.11 },
+            { text: "bum", time: 120.82 },
+            { text: "bum", time: 121.11 },
             { text: "buddy", time: 121.42 },
 
-            { text: "bum", es: "bum", time: 121.88 },
-            { text: "bum", es: "bum", time: 122.22 },
-            { text: "bah", es: "bah", time: 122.62 },
-            { text: "bum", es: "bum", time: 123.02 },
+            { text: "bum", time: 121.88 },
+            { text: "bum", time: 122.22 },
+            { text: "bah", time: 122.62 },
+            { text: "bum", time: 123.02 },
             { text: "bidity", time: 123.48 },
-            { text: "bum", es: "bum", time: 123.91 },
-            { text: "bum", es: "bum", time: 124.22 },
+            { text: "bum", time: 123.91 },
+            { text: "bum", time: 124.22 },
 
             { text: "buddy", time: 124.55 },
-            { text: "bum", es: "bum", time: 124.91 },
+            { text: "bum", time: 124.91 },
             { text: "bidity", time: 125.31 },
-            { text: "bum", es: "bum", time: 125.82 },
-            { text: "bum", es: "bum", time: 126.14 },
+            { text: "bum", time: 125.82 },
+            { text: "bum", time: 126.14 },
             { text: "buddy", time: 126.42 }
         ])
     },
@@ -293,7 +321,7 @@ const timeline = [
     { start: 183.31, end: 186.08, side: "left", text: "Even when I lose my head", es: "Incluso cuando pierdo la cabeza", moodAtEnd: "intense" },
 
     //==================================================
-    // CIERRE CON CORO Y SILENCIO FINAL (3:06.66 -> 3:36.13)
+    // CIERRE CON CORO (3:06.66 -> 3:24.84)
     //==================================================
 
     { start: 186.66, end: 187.71, side: "left", text: "You fill me up", es: "Me llenás" },
@@ -307,16 +335,7 @@ const timeline = [
     { start: 197.31, end: 198.50, side: "right", text: "you fill me up", es: "me llenás" },
     { start: 198.55, end: 200.37, side: "left", text: "You set my soul ablaze", es: "Encendés mi alma" },
     { start: 201.13, end: 202.22, side: "right", text: "You fill me up", es: "Me llenás" },
-    { start: 202.71, end: 204.84, side: "left", text: "even when I lose my head", es: "incluso cuando pierdo la cabeza" },
-
-    {
-        start: 206.28,
-        end: 216.13,
-        side: "bottom",
-        text: "Even when everything goes quiet, I'm still right here with you",
-        es: "Incluso cuando todo queda en silencio, sigo acá con vos",
-        moodAtStart: "silence"
-    }
+    { start: 202.71, end: 204.84, side: "left", text: "even when I lose my head", es: "incluso cuando pierdo la cabeza" }
 
 ];
 
@@ -330,7 +349,49 @@ let activeElements = [];
 let running = false;
 let uidCounter = 0;
 
+// Estado del minijuego / dedicatoria final (3:26.28 -> 3:36.13)
+let finaleCard = null;
+let finaleEnEl = null;
+let finaleEsEl = null;
+let finaleHintEl = null;
+let finaleDotsEl = null;
+let finalePulseClicks = 0;
+let finaleActive = false;
+let lastFrameTime = performance.now();
+
 const vocalStates = new Map();
+const pendingTimeouts = new Set();
+
+
+//==================================================
+// HELPER DE TIMERS SEGUROS (EVITA FUGAS)
+//==================================================
+
+function scheduleTimeout(fn, delayMs) {
+
+    const id = setTimeout(() => {
+
+        pendingTimeouts.delete(id);
+        fn();
+
+    }, delayMs);
+
+    pendingTimeouts.add(id);
+    return id;
+
+}
+
+function clearAllScheduledTimeouts() {
+
+    for (const id of pendingTimeouts) {
+
+        clearTimeout(id);
+
+    }
+
+    pendingTimeouts.clear();
+
+}
 
 
 //==================================================
@@ -361,6 +422,13 @@ function emitMood(nextMood) {
 
 function syncMoodState(time) {
 
+    if (time >= FINALE_WINDOW.start && time <= FINALE_WINDOW.end) {
+
+        emitMood("silence");
+        return;
+
+    }
+
     let desiredMood = "calm";
 
     for (const item of timeline) {
@@ -385,26 +453,232 @@ function syncMoodState(time) {
 
 
 //==================================================
-// HELPER DE CONTENIDO BILINGÜE
+// HELPER DE CONTENIDO BILINGÜE (SIN RECREAR DOM)
 //==================================================
 
-function applyBilingualText(element, englishText, spanishText) {
+function setBilingualContent(element, englishText, spanishText) {
 
-    element.innerHTML = "";
+    let enSpan = element.querySelector(".lyric-en");
+    let esSpan = element.querySelector(".lyric-es");
 
-    const mainLine = document.createElement("span");
-    mainLine.className = "lyric-en";
-    mainLine.textContent = englishText;
-    element.appendChild(mainLine);
+    if (!enSpan) {
+
+        enSpan = document.createElement("span");
+        enSpan.className = "lyric-en";
+        element.appendChild(enSpan);
+
+    }
+
+    enSpan.textContent = englishText;
 
     if (spanishText) {
 
-        const subLine = document.createElement("span");
-        subLine.className = "lyric-es";
-        subLine.textContent = spanishText;
-        element.appendChild(subLine);
+        if (!esSpan) {
+
+            esSpan = document.createElement("span");
+            esSpan.className = "lyric-es";
+            element.appendChild(esSpan);
+
+        }
+
+        esSpan.textContent = spanishText;
+        esSpan.style.display = "";
 
     }
+    else if (esSpan) {
+
+        esSpan.textContent = "";
+        esSpan.style.display = "none";
+
+    }
+
+}
+
+
+//==================================================
+// MINIJUEGO / DEDICATORIA ESPECIAL DEL SILENCIO FINAL
+//==================================================
+
+function ensureFinaleCard() {
+
+    if (finaleCard || !lyricsLayer) {
+        return;
+    }
+
+    finaleCard = document.createElement("div");
+    finaleCard.className = "guillotine-finale-card";
+
+    finaleEnEl = document.createElement("span");
+    finaleEnEl.className = "finale-en";
+
+    finaleEsEl = document.createElement("span");
+    finaleEsEl.className = "finale-es";
+
+    finaleDotsEl = document.createElement("div");
+    finaleDotsEl.className = "finale-dots";
+
+    for (let i = 0; i < FINALE_BEATS.length; i++) {
+
+        const dot = document.createElement("span");
+        dot.className = "finale-dot";
+        finaleDotsEl.appendChild(dot);
+
+    }
+
+    finaleHintEl = document.createElement("span");
+    finaleHintEl.className = "finale-hint";
+    finaleHintEl.textContent = "Tocá el núcleo para enviar un latido · Tap the core for a heartbeat";
+
+    finaleCard.appendChild(finaleEnEl);
+    finaleCard.appendChild(finaleEsEl);
+    finaleCard.appendChild(finaleDotsEl);
+    finaleCard.appendChild(finaleHintEl);
+
+    lyricsLayer.appendChild(finaleCard);
+
+}
+
+function renderFinaleBeat(index) {
+
+    if (!finaleCard) {
+        return;
+    }
+
+    const beat = FINALE_BEATS[index % FINALE_BEATS.length];
+    finaleEnEl.textContent = beat.en;
+    finaleEsEl.textContent = beat.es;
+
+    const dots = finaleDotsEl ? finaleDotsEl.children : [];
+
+    for (let i = 0; i < dots.length; i++) {
+
+        if (i <= (index % FINALE_BEATS.length)) {
+
+            dots[i].classList.add("lit");
+
+        }
+        else {
+
+            dots[i].classList.remove("lit");
+
+        }
+
+    }
+
+}
+
+function spawnHeartbeatRipple(clientX, clientY) {
+
+    if (!lyricsLayer) {
+        return;
+    }
+
+    const x = typeof clientX === "number" ? clientX : window.innerWidth * 0.5;
+    const y = typeof clientY === "number" ? clientY : window.innerHeight * 0.5;
+
+    const ripple = document.createElement("div");
+    ripple.className = "guillotine-heartbeat-pulse";
+    ripple.style.left = `${x}px`;
+    ripple.style.top = `${y}px`;
+
+    lyricsLayer.appendChild(ripple);
+
+    requestAnimationFrame(() => {
+
+        ripple.classList.add("expand");
+
+    });
+
+    scheduleTimeout(() => {
+
+        if (ripple.parentNode) {
+
+            ripple.parentNode.removeChild(ripple);
+
+        }
+
+    }, 700);
+
+}
+
+function handleScenePulse(event) {
+
+    if (!running || !finaleActive) {
+        return;
+    }
+
+    finalePulseClicks += 1;
+    renderFinaleBeat(finalePulseClicks);
+    spawnHeartbeatRipple(event.clientX, event.clientY);
+
+}
+
+function updateFinaleWindow(time) {
+
+    const inWindow = time >= FINALE_WINDOW.start && time <= FINALE_WINDOW.end;
+
+    if (inWindow && !finaleActive) {
+
+        finaleActive = true;
+        finalePulseClicks = 0;
+        ensureFinaleCard();
+        renderFinaleBeat(0);
+
+        requestAnimationFrame(() => {
+
+            if (finaleCard && finaleActive) {
+
+                finaleCard.classList.add("show");
+
+            }
+
+        });
+
+    }
+    else if (!inWindow && finaleActive) {
+
+        hideFinaleCard();
+
+    }
+    else if (inWindow && finaleActive && finaleCard) {
+
+        // Avance suave cada ~2.5s si no se toca el núcleo
+        const elapsed = time - FINALE_WINDOW.start;
+        const autoIndex = Math.floor(elapsed / 2.5);
+        const combinedIndex = Math.max(autoIndex, finalePulseClicks);
+        renderFinaleBeat(combinedIndex);
+
+    }
+
+}
+
+function hideFinaleCard() {
+
+    finaleActive = false;
+
+    if (!finaleCard) {
+        return;
+    }
+
+    finaleCard.classList.remove("show");
+    finaleCard.classList.add("hide");
+
+    const ref = finaleCard;
+    finaleCard = null;
+    finaleEnEl = null;
+    finaleEsEl = null;
+    finaleHintEl = null;
+    finaleDotsEl = null;
+
+    scheduleTimeout(() => {
+
+        if (ref && ref.parentNode) {
+
+            ref.parentNode.removeChild(ref);
+
+        }
+
+    }, LYRIC_EXIT_MS);
 
 }
 
@@ -433,6 +707,8 @@ export function createGuillotineLyrics() {
 
     }
 
+    window.addEventListener("pointerdown", handleScenePulse, { passive: true });
+
     return {
 
         object: lyricsLayer,
@@ -441,10 +717,15 @@ export function createGuillotineLyrics() {
 
             running = true;
             currentMood = "calm";
+            finalePulseClicks = 0;
+            lastFrameTime = performance.now();
             clearElements();
             lyricsLayer.classList.add("active");
+
             if (onEnergyChangeCallback) {
+
                 onEnergyChangeCallback("calm");
+
             }
 
         },
@@ -455,8 +736,11 @@ export function createGuillotineLyrics() {
             currentMood = "reset";
             clearElements();
             lyricsLayer.classList.remove("active");
+
             if (onEnergyChangeCallback) {
+
                 onEnergyChangeCallback("reset");
+
             }
 
         },
@@ -464,6 +748,15 @@ export function createGuillotineLyrics() {
         update(time) {
 
             if (!running) {
+                return;
+            }
+
+            const now = performance.now();
+            const dtMs = now - lastFrameTime;
+            lastFrameTime = now;
+
+            // Limita frecuencia de actualización en equipos de baja potencia (~30-60fps estable)
+            if (dtMs < 14) {
                 return;
             }
 
@@ -483,10 +776,37 @@ export function createGuillotineLyrics() {
 function updateTimeline(time) {
 
     syncMoodState(time);
+    updateFinaleWindow(time);
+
+    if (finaleActive) {
+
+        for (let i = activeElements.length - 1; i >= 0; i--) {
+
+            const entry = activeElements[i];
+
+            if (!entry.removing) {
+
+                removeElement(entry);
+
+            }
+
+        }
+
+        for (const data of vocalStates.keys()) {
+
+            clearVocal(data);
+
+        }
+
+        return;
+
+    }
 
     const visible = [];
 
-    for (const item of timeline) {
+    for (let i = 0; i < timeline.length; i++) {
+
+        const item = timeline[i];
 
         if (item.type === "vocal") {
             continue;
@@ -500,7 +820,9 @@ function updateTimeline(time) {
 
     }
 
-    for (const item of timeline) {
+    for (let i = 0; i < timeline.length; i++) {
+
+        const item = timeline[i];
 
         if (item.type !== "vocal") {
             continue;
@@ -510,8 +832,9 @@ function updateTimeline(time) {
 
     }
 
-    for (const item of visible) {
+    for (let i = 0; i < visible.length; i++) {
 
+        const item = visible[i];
         const exists = activeElements.some(
             entry => entry.data === item && !entry.removing
         );
@@ -564,7 +887,7 @@ function createElement(data) {
 
     }
 
-    applyBilingualText(element, data.text, data.es);
+    setBilingualContent(element, data.text, data.es);
     lyricsLayer.appendChild(element);
 
     requestAnimationFrame(() => {
@@ -605,7 +928,7 @@ function exitVocalElement(element) {
     element.classList.remove("show");
     element.classList.add("hide");
 
-    setTimeout(() => {
+    scheduleTimeout(() => {
 
         if (element.parentNode) {
 
@@ -689,6 +1012,7 @@ function updateVocal(data, currentTime) {
         if (state.hideTimer) {
 
             clearTimeout(state.hideTimer);
+            pendingTimeouts.delete(state.hideTimer);
             state.hideTimer = null;
 
         }
@@ -704,7 +1028,7 @@ function updateVocal(data, currentTime) {
 
         const element = document.createElement("div");
         element.className = "guillotine-vocal-part";
-        applyBilingualText(element, activePart.text, activePart.es);
+        setBilingualContent(element, activePart.text, activePart.es);
 
         lyricsLayer.appendChild(element);
 
@@ -720,8 +1044,9 @@ function updateVocal(data, currentTime) {
 
         state.currentElement = element;
 
-        state.hideTimer = setTimeout(() => {
+        state.hideTimer = scheduleTimeout(() => {
 
+            state.hideTimer = null;
             exitVocalElement(element);
 
         }, VOCAL_RISE_MS);
@@ -746,6 +1071,7 @@ function clearVocal(data) {
     if (state.hideTimer) {
 
         clearTimeout(state.hideTimer);
+        pendingTimeouts.delete(state.hideTimer);
         state.hideTimer = null;
 
     }
@@ -785,7 +1111,7 @@ function removeElement(entry) {
     domElement.classList.remove("show");
     domElement.classList.add("hide");
 
-    setTimeout(() => {
+    scheduleTimeout(() => {
 
         if (domElement.parentNode) {
 
@@ -806,8 +1132,12 @@ function removeElement(entry) {
 
 function clearElements() {
 
-    for (const entry of activeElements) {
+    clearAllScheduledTimeouts();
+    hideFinaleCard();
 
+    for (let i = 0; i < activeElements.length; i++) {
+
+        const entry = activeElements[i];
         entry.removing = true;
 
         if (entry.element && entry.element.parentNode) {
