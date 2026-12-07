@@ -152,8 +152,8 @@ const timeline = [
     //==================================================
 
     { start: 68.73, end: 71.50, side: "left", text: "Kiss my lips", es: "Besá mis labios" },
-    { start: 72.83, end: 75.22, side: "right", text: "Feel the rhythm of your heart", es: "Sentí el ritmo de tu corazón" },
-    { start: 74.04, end: 76.39, side: "right", text: "and hips", es: "y tus caderas" },
+    { start: 72.83, end: 74.85, side: "right", text: "Feel the rhythm of your heart", es: "Sentí el ritmo de tu corazón" },
+    { start: 74.95, end: 76.39, side: "right", text: "and hips", es: "y tus caderas" },
     { start: 78.62, end: 81.25, side: "left", text: "I will pray", es: "Voy a rezar" },
     { start: 82.49, end: 84.56, side: "right", text: "So the castle that we've built", es: "Para que el castillo que construimos" },
     { start: 84.77, end: 85.73, side: "right", text: "won't cave", es: "no se derrumbe" },
