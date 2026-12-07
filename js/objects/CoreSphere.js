@@ -29,6 +29,13 @@ let targetMusicColor = new THREE.Color();
 
 const tempThreeColor = new THREE.Color();
 
+const neutralAudio = Object.freeze({
+    bass: 0,
+    mid: 0,
+    treble: 0,
+    overall: 0
+});
+
 let musicColorIndex = 0;
 
 let musicColorTimer = 0;
@@ -57,7 +64,7 @@ const MOOD_PALETTES = {
     intense: ["#FF3B9A", "#FF1E56", "#D946EF"],
     travis: ["#38BDF8", "#818CF8", "#C084FC"],
     guitar: ["#A78BFA", "#6366F1", "#E9D5FF"],
-    silence: ["#7C3AED", "#4C1D95", "#A855F7"]
+    silence: ["#9D4EDD", "#6D28D9", "#DDD6FE"]
 };
 
 
@@ -565,9 +572,9 @@ export function createCoreSphere() {
             performance.now() * 0.001;
 
         const audio =
-            musicVisualizerMode
+            musicVisualizerMode && guillotineMode
                 ? getAudioData()
-                : { bass: 0, mid: 0, treble: 0, overall: 0 };
+                : neutralAudio;
 
         const bass = audio.bass;
         const mid = audio.mid;
@@ -583,7 +590,7 @@ export function createCoreSphere() {
                 : currentMood === "travis"
                     ? 0.14
                     : currentMood === "silence"
-                        ? -0.20
+                        ? -0.22
                         : 0;
 
         const musicEnergy = Math.max(
@@ -599,6 +606,7 @@ export function createCoreSphere() {
 
         if (
             musicVisualizerMode &&
+            guillotineMode &&
             hasMusicColor &&
             musicColors.length > 0
         ) {
@@ -632,7 +640,7 @@ export function createCoreSphere() {
 
             currentMusicColor.lerp(
                 targetMusicColor,
-                0.025
+                0.03
             );
 
             if (!hasMusicColor) {
@@ -666,13 +674,15 @@ export function createCoreSphere() {
                     ? 2.3
                     : currentMood === "guitar"
                         ? 1.2
-                        : focus
-                            ? 1.4
-                            : 1.8;
+                        : currentMood === "silence"
+                            ? 0.9
+                            : focus
+                                ? 1.4
+                                : 1.8;
 
         const pulseAmount =
             currentMood === "silence"
-                ? 0.005
+                ? 0.008
                 : focus
                     ? 0.045
                     : 0.018;
@@ -684,7 +694,7 @@ export function createCoreSphere() {
 
         const pulseScaleMultiplier =
             currentMood === "silence"
-                ? 0.08
+                ? 0.06
                 : currentMood === "intense"
                     ? 0.52
                     : currentMood === "travis"
@@ -692,22 +702,20 @@ export function createCoreSphere() {
                         : 0.42;
 
         const musicPulse =
-            musicVisualizerMode
-                ? bassBoom * (guillotineMode ? pulseScaleMultiplier : 0.34)
+            musicVisualizerMode && guillotineMode
+                ? bassBoom * pulseScaleMultiplier
                 : 0;
 
         sphere.scale.setScalar(1 + normalPulse + musicPulse);
 
         const targetGlow =
             currentMood === "silence"
-                ? 1.02
+                ? 1.04
                 : guillotineMode
                     ? 1.34 + bassBoom * 0.22
-                    : musicVisualizerMode
-                        ? 1.04 + overall * 0.28 + bassBoom * 0.18
-                        : focus
-                            ? 1.16
-                            : 1.04;
+                    : focus
+                        ? 1.16
+                        : 1.04;
 
         glow.scale.x += (targetGlow - glow.scale.x) * 0.07;
         glow.scale.y += (targetGlow - glow.scale.y) * 0.07;
@@ -715,14 +723,12 @@ export function createCoreSphere() {
 
         const targetHalo =
             currentMood === "silence"
-                ? 1.0
+                ? 1.01
                 : guillotineMode
                     ? 1.30 + overall * 0.20
-                    : musicVisualizerMode
-                        ? 1.02 + overall * 0.18 + bassBoom * 0.14
-                        : focus
-                            ? 1.12
-                            : 1.02;
+                    : focus
+                        ? 1.12
+                        : 1.02;
 
         halo.scale.x += (targetHalo - halo.scale.x) * 0.06;
         halo.scale.y += (targetHalo - halo.scale.y) * 0.06;
@@ -730,35 +736,31 @@ export function createCoreSphere() {
 
         const targetGlowOpacity =
             currentMood === "silence"
-                ? 0.04
+                ? 0.05
                 : guillotineMode
                     ? 0.20 + bassBoom * 0.12
-                    : musicVisualizerMode
-                        ? 0.075 + overall * 0.09 + bassBoom * 0.10
-                        : focus
-                            ? 0.14
-                            : 0.075;
+                    : focus
+                        ? 0.14
+                        : 0.075;
 
         glow.material.opacity +=
             (targetGlowOpacity - glow.material.opacity) * 0.08;
 
         const targetHaloOpacity =
             currentMood === "silence"
-                ? 0.02
+                ? 0.025
                 : guillotineMode
                     ? 0.11 + treble * 0.06
-                    : musicVisualizerMode
-                        ? 0.035 + overall * 0.04 + bassBoom * 0.055
-                        : focus
-                            ? 0.06
-                            : 0.035;
+                    : focus
+                        ? 0.06
+                        : 0.035;
 
         halo.material.opacity +=
             (targetHaloOpacity - halo.material.opacity) * 0.06;
 
         const targetRingOpacity =
             currentMood === "silence"
-                ? 0.08
+                ? 0.06
                 : guillotineMode
                     ? 0.45 + bassBoom * 0.40
                     : 0;
@@ -781,7 +783,7 @@ export function createCoreSphere() {
                 currentMood === "intense"
                     ? 0.008 + treble * 0.015
                     : currentMood === "silence"
-                        ? 0.001
+                        ? 0.0008
                         : 0.004 + treble * 0.01;
 
             stageRing.rotation.z += ringSpeed;
@@ -791,38 +793,30 @@ export function createCoreSphere() {
 
         particles.rotation.y +=
             guillotineMode
-                ? 0.005 + mid * 0.005
-                : musicVisualizerMode
-                    ? 0.001 + mid * 0.006 + bassBoom * 0.003
-                    : focus
-                        ? 0.0025
-                        : 0.001;
+                ? (currentMood === "silence" ? 0.001 : 0.005 + mid * 0.005)
+                : focus
+                    ? 0.0025
+                    : 0.001;
 
         particles.rotation.x +=
             guillotineMode
-                ? 0.0015 + treble * 0.002
-                : musicVisualizerMode
-                    ? 0.0004 + treble * 0.0025 + bassBoom * 0.001
-                    : focus
-                        ? 0.0025
-                        : 0.0004;
+                ? (currentMood === "silence" ? 0.0004 : 0.0015 + treble * 0.002)
+                : focus
+                    ? 0.0025
+                    : 0.0004;
 
         const targetParticleSize =
             currentMood === "silence"
-                ? 0.022
-                : musicVisualizerMode
-                    ? 0.035 + bassBoom * 0.04 + treble * 0.025
-                    : 0.035;
+                ? 0.024
+                : 0.035;
 
         particles.material.size +=
             (targetParticleSize - particles.material.size) * 0.12;
 
         const targetParticleOpacity =
             currentMood === "silence"
-                ? 0.25
-                : musicVisualizerMode
-                    ? 0.7 + bassBoom * 0.25 + treble * 0.15
-                    : 0.7;
+                ? 0.3
+                : 0.7;
 
         particles.material.opacity +=
             (targetParticleOpacity - particles.material.opacity) * 0.12;
@@ -830,9 +824,7 @@ export function createCoreSphere() {
         group.rotation.y +=
             focus
                 ? 0.0015
-                : musicVisualizerMode
-                    ? 0.0005 + mid * 0.002
-                    : 0.0005;
+                : 0.0005;
 
     }
 

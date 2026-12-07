@@ -91,57 +91,33 @@ export function initScene() {
             0x0B0515
         );
 
-    //--------------------------------------------------
-    // LUZ AMBIENTE
-    //--------------------------------------------------
-
     ambientLight =
         new THREE.AmbientLight(
-
             0xffffff,
-
             0.18
-
         );
 
     scene.add(
         ambientLight
     );
 
-    //--------------------------------------------------
-    // LUZ HEMISFÉRICA
-    //--------------------------------------------------
-
     hemisphereLight =
         new THREE.HemisphereLight(
-
             0xd6b8ff,
-
             0x08070d,
-
             0.35
-
         );
 
     scene.add(
         hemisphereLight
     );
 
-    //--------------------------------------------------
-    // LUZ CENTRAL
-    //--------------------------------------------------
-
     pointLight =
         new THREE.PointLight(
-
             0xb987ff,
-
             7,
-
             18,
-
             2
-
         );
 
     pointLight.position.set(
@@ -154,10 +130,6 @@ export function initScene() {
         pointLight
     );
 
-    //--------------------------------------------------
-    // ESTRELLAS
-    //--------------------------------------------------
-
     stars =
         createStarField(
             scene
@@ -167,10 +139,6 @@ export function initScene() {
         stars.object
     );
 
-    //--------------------------------------------------
-    // WORD SPHERE
-    //--------------------------------------------------
-
     wordSphere =
         createWordSphere();
 
@@ -178,34 +146,17 @@ export function initScene() {
         wordSphere.object
     );
 
-    //--------------------------------------------------
-    // CORE
-    //--------------------------------------------------
-
     core =
-        createCoreSphere(
-            scene
-        );
+        createCoreSphere();
 
     scene.add(
         core.object
     );
 
-    //--------------------------------------------------
-    // CONECTAR WORD INTERACTION
-    //--------------------------------------------------
-
     setupWordInteractionCore(
-
         core,
-
         wordSphere
-
     );
-
-    //--------------------------------------------------
-    // PALABRA CENTRAL
-    //--------------------------------------------------
 
     focusWord =
         createFocusWord();
@@ -213,10 +164,6 @@ export function initScene() {
     core.object.add(
         focusWord.object
     );
-
-    //--------------------------------------------------
-    // LETRA GUILLOTINE + REACCIÓN DEL NÚCLEO
-    //--------------------------------------------------
 
     guillotineLyrics =
         createGuillotineLyrics(
@@ -235,7 +182,7 @@ export function initScene() {
 
         if (mood === "reset") {
 
-            core.resetMood();
+            core.stopGuillotine();
 
         }
         else {
@@ -246,75 +193,45 @@ export function initScene() {
 
     });
 
-    //--------------------------------------------------
-    // CÁMARA
-    //--------------------------------------------------
-
     camera =
         new THREE.PerspectiveCamera(
-
             60,
-
             window.innerWidth /
             window.innerHeight,
-
             0.1,
-
             1000
-
         );
 
     camera.position.z =
         12;
 
-    //--------------------------------------------------
-    // RENDERER
-    //--------------------------------------------------
-
     renderer =
         new THREE.WebGLRenderer({
-
-            antialias:
-                true,
-
-            alpha:
-                true
-
+            antialias: false,
+            alpha: true,
+            powerPreference: "low-power"
         });
 
     renderer.setSize(
-
         window.innerWidth,
-
         window.innerHeight
-
     );
 
     const pixelRatio =
         Math.min(
             window.devicePixelRatio || 1,
-            window.innerWidth <= 600
-                ? 1.5
-                : 2
+            1.5
         );
 
     renderer.setPixelRatio(
         pixelRatio
     );
 
-    //--------------------------------------------------
-    // CANVAS
-    //--------------------------------------------------
-
     document
         .getElementById("scene")
         .appendChild(
             renderer.domElement
         );
-
-    //--------------------------------------------------
-    // INTERACTION
-    //--------------------------------------------------
 
     setupInteraction(
         wordSphere.object
@@ -329,50 +246,25 @@ export function initScene() {
     );
 
     setupHover(
-
         renderer,
-
         camera,
-
         scene
-
     );
 
     setupClick(
-
         renderer,
-
         camera,
-
         scene
-
     );
-
-    //--------------------------------------------------
-    // MENSAJES
-    //--------------------------------------------------
 
     initMessageSystem();
 
-    //--------------------------------------------------
-    // UNIVERSO
-    //--------------------------------------------------
-
     setupUniverseFocus({
-
         stars,
-
         wordSphere,
-
         core,
-
         focusWord
-
     });
-
-    //--------------------------------------------------
-    // ANIMACIÓN
-    //--------------------------------------------------
 
     animate();
 
@@ -388,51 +280,24 @@ function animate() {
         animate
     );
 
-    //--------------------------------------------------
-    // FOCUS
-    //--------------------------------------------------
-
     updateUniverseFocus();
-
     updateCameraFocus();
 
-    //--------------------------------------------------
-    // OBJETOS
-    //--------------------------------------------------
-
     stars.update();
-
     core.update();
-
-    wordSphere.update(
-        camera
-    );
-
+    wordSphere.update(camera);
     focusWord.update();
-
     updateGuillotineLyrics();
 
-    //--------------------------------------------------
-    // LUZ DEL NÚCLEO
-    //--------------------------------------------------
+    const nowMs = performance.now();
 
     pointLight.color.setHex(
         core.getColor()
     );
 
     pointLight.intensity =
-
         6.8 +
-
-        Math.sin(
-            performance.now() *
-            0.0015
-        ) *
-        0.6;
-
-    //--------------------------------------------------
-    // RENDER
-    //--------------------------------------------------
+        Math.sin(nowMs * 0.0015) * 0.6;
 
     renderer.render(
         scene,
@@ -455,12 +320,10 @@ function resizeScene() {
     const height =
         window.innerHeight;
 
-
     camera.aspect =
         width / height;
 
     camera.updateProjectionMatrix();
-
 
     renderer.setSize(
         width,
@@ -469,7 +332,6 @@ function resizeScene() {
     );
 
 }
-
 
 window.addEventListener(
     "resize",

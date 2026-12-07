@@ -33,7 +33,7 @@ function buildVocalBlock(parts) {
 }
 
 //--------------------------------------------------
-// MENSAJE FINAL Y CONTROL INTERACTIVO (3:26.28 -> 3:36.13)
+// MENSAJE FINAL Y CONTROL INTERACTIVO (DESDE 3:26.28)
 //--------------------------------------------------
 
 const FINALE_WINDOW = {
@@ -349,7 +349,7 @@ let activeElements = [];
 let running = false;
 let uidCounter = 0;
 
-// Estado del control final (3:26.28 -> 3:36.13)
+// Estado del control final (inicia en 3:26.28 y permanece hasta Finalizar)
 let finaleCard = null;
 let finaleEnEl = null;
 let finaleEsEl = null;
@@ -429,7 +429,7 @@ function syncMoodState(time) {
 
     lastMoodTime = time;
 
-    if (time >= FINALE_WINDOW.start && time <= FINALE_WINDOW.end) {
+    if (finaleActive || time >= FINALE_WINDOW.start) {
 
         emitMood("silence");
         return;
@@ -505,7 +505,7 @@ function setBilingualContent(element, englishText, spanishText) {
 
 
 //==================================================
-// MENÚ / CONTROL INTERACTIVO DEL FINAL (3:26.28 -> 3:36.13)
+// MENÚ / CONTROL INTERACTIVO DEL FINAL
 //==================================================
 
 function ensureRippleElement() {
@@ -546,6 +546,25 @@ function triggerPulseAt(clientX, clientY) {
         rippleEl.style.opacity = "0";
 
     });
+
+}
+
+function finishFinaleAndReturn() {
+
+    hideFinaleCard();
+    running = false;
+    clearElements();
+
+    if (lyricsLayer) {
+        lyricsLayer.classList.remove("active");
+    }
+
+    currentMood = "reset";
+    lastMoodTime = -1;
+
+    if (onEnergyChangeCallback) {
+        onEnergyChangeCallback("reset");
+    }
 
 }
 
@@ -600,8 +619,20 @@ function ensureFinaleCard() {
 
     });
 
+    const finishBtn = document.createElement("button");
+    finishBtn.type = "button";
+    finishBtn.className = "finale-btn finale-btn-finish";
+    finishBtn.textContent = "Finalizar";
+    finishBtn.addEventListener("click", (e) => {
+
+        e.stopPropagation();
+        finishFinaleAndReturn();
+
+    });
+
     menuBar.appendChild(prevBtn);
     menuBar.appendChild(nextBtn);
+    menuBar.appendChild(finishBtn);
 
     finaleCard.appendChild(finaleEnEl);
     finaleCard.appendChild(finaleEsEl);
@@ -671,9 +702,7 @@ function handleScenePulse(event) {
 
 function updateFinaleWindow(time) {
 
-    const inWindow = time >= FINALE_WINDOW.start && time <= FINALE_WINDOW.end;
-
-    if (inWindow && !finaleActive) {
+    if (time >= FINALE_WINDOW.start && !finaleActive) {
 
         finaleActive = true;
         finaleIndex = 0;
@@ -689,11 +718,6 @@ function updateFinaleWindow(time) {
             }
 
         });
-
-    }
-    else if (!inWindow && finaleActive) {
-
-        hideFinaleCard();
 
     }
 
