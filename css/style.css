@@ -2265,24 +2265,16 @@ body {
     position: fixed;
     left: 50%;
     bottom: clamp(28px, 7vh, 86px);
-    transform: translateX(-50%) translateY(18px);
+    transform: translate3d(-50%, 16px, 0);
     width: min(680px, calc(100vw - 36px));
     padding: 18px 24px;
     border-radius: 22px;
-    background:
-        linear-gradient(155deg,
-            rgba(22, 12, 38, 0.72),
-            rgba(10, 5, 20, 0.78));
+    background: rgba(16, 8, 28, 0.84);
     border: 1px solid rgba(216, 180, 254, 0.28);
-    box-shadow:
-        0 0 36px rgba(168, 85, 247, 0.18),
-        0 14px 40px rgba(0, 0, 0, 0.55);
     text-align: center;
     opacity: 0;
-    pointer-events: none;
-    transition:
-        opacity 0.55s ease,
-        transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+    pointer-events: auto;
+    transition: opacity 0.45s ease, transform 0.45s ease;
     z-index: 55;
 
 }
@@ -2290,14 +2282,14 @@ body {
 .guillotine-finale-card.show {
 
     opacity: 1;
-    transform: translateX(-50%) translateY(0);
+    transform: translate3d(-50%, 0, 0);
 
 }
 
 .guillotine-finale-card.hide {
 
     opacity: 0;
-    transform: translateX(-50%) translateY(12px);
+    transform: translate3d(-50%, 10px, 0);
 
 }
 
@@ -2309,9 +2301,7 @@ body {
     font-weight: 600;
     line-height: 1.22;
     color: #F3E8FF;
-    text-shadow:
-        0 0 12px rgba(185, 135, 255, 0.45),
-        0 2px 10px rgba(0, 0, 0, 0.95);
+    text-shadow: 0 2px 10px rgba(0, 0, 0, 0.92);
 
 }
 
@@ -2323,7 +2313,7 @@ body {
     font-size: clamp(0.85rem, 1.35vw, 1.1rem);
     font-weight: 400;
     line-height: 1.35;
-    color: rgba(233, 213, 255, 0.86);
+    color: rgba(233, 213, 255, 0.88);
 
 }
 
@@ -2341,8 +2331,8 @@ body {
     width: 7px;
     height: 7px;
     border-radius: 50%;
-    background: rgba(216, 180, 254, 0.22);
-    transition: transform 0.25s ease, background 0.25s ease, box-shadow 0.25s ease;
+    background: rgba(216, 180, 254, 0.24);
+    transition: transform 0.2s ease, background 0.2s ease;
 
 }
 
@@ -2350,42 +2340,51 @@ body {
 
     background: #E9D5FF;
     transform: scale(1.25);
-    box-shadow: 0 0 10px rgba(216, 180, 254, 0.9);
 
 }
 
-.finale-hint {
+.finale-menu {
 
-    display: block;
-    margin-top: 8px;
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    margin-top: 12px;
+
+}
+
+.finale-btn {
+
+    padding: 6px 14px;
+    border-radius: 999px;
+    border: 1px solid rgba(216, 180, 254, 0.35);
+    background: rgba(255, 255, 255, 0.06);
+    color: #F3E8FF;
     font-family: "Poppins", sans-serif;
-    font-size: clamp(0.68rem, 1vw, 0.82rem);
-    letter-spacing: 0.4px;
-    color: rgba(216, 180, 254, 0.58);
+    font-size: 0.78rem;
+    cursor: pointer;
+
+}
+
+.finale-btn-primary {
+
+    background: rgba(168, 85, 247, 0.28);
+    border-color: rgba(233, 213, 255, 0.55);
 
 }
 
 .guillotine-heartbeat-pulse {
 
     position: fixed;
+    left: 0;
+    top: 0;
     width: 24px;
     height: 24px;
-    margin-left: -12px;
-    margin-top: -12px;
     border-radius: 50%;
     border: 1.5px solid rgba(233, 213, 255, 0.85);
-    box-shadow: 0 0 18px rgba(185, 135, 255, 0.65);
-    opacity: 0.9;
-    pointer-events: none;
-    transform: scale(0.3);
-    transition: transform 680ms cubic-bezier(0.16, 1, 0.3, 1), opacity 680ms ease-out;
-    z-index: 54;
-
-}
-
-.guillotine-heartbeat-pulse.expand {
-
-    transform: scale(5.2);
     opacity: 0;
+    pointer-events: none;
+    transform: translate3d(-999px, -999px, 0) scale(0.3);
+    transition: transform 550ms ease-out, opacity 550ms ease-out;
+    z-index: 54;
 
 }

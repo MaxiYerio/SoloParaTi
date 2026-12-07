@@ -33,7 +33,7 @@ function buildVocalBlock(parts) {
 }
 
 //--------------------------------------------------
-// MENSAJE FINAL Y MINIJUEGO DE SILENCIO (3:26.28 -> 3:36.13)
+// MENSAJE FINAL Y CONTROL INTERACTIVO (3:26.28 -> 3:36.13)
 //--------------------------------------------------
 
 const FINALE_WINDOW = {
@@ -51,8 +51,8 @@ const FINALE_BEATS = [
         es: "Tres horas de respiro cuando por fin pudiste descansar."
     },
     {
-        en: "Before we were anything, I already wanted to be there.",
-        es: "Antes de ser nada, ya quería estar ahí."
+        en: "I wanted to be there for you, just like you were there for me.",
+        es: "Yo quería estar ahí para ti, así como lo estuviste para mí"
     },
     {
         en: "Still right here, keeping watch over your light.",
@@ -349,15 +349,16 @@ let activeElements = [];
 let running = false;
 let uidCounter = 0;
 
-// Estado del minijuego / dedicatoria final (3:26.28 -> 3:36.13)
+// Estado del control final (3:26.28 -> 3:36.13)
 let finaleCard = null;
 let finaleEnEl = null;
 let finaleEsEl = null;
-let finaleHintEl = null;
 let finaleDotsEl = null;
-let finalePulseClicks = 0;
+let finaleIndex = 0;
 let finaleActive = false;
+let rippleEl = null;
 let lastFrameTime = performance.now();
+let lastMoodTime = -1;
 
 const vocalStates = new Map();
 const pendingTimeouts = new Set();
@@ -422,6 +423,12 @@ function emitMood(nextMood) {
 
 function syncMoodState(time) {
 
+    if (Math.abs(time - lastMoodTime) < 0.08) {
+        return;
+    }
+
+    lastMoodTime = time;
+
     if (time >= FINALE_WINDOW.start && time <= FINALE_WINDOW.end) {
 
         emitMood("silence");
@@ -431,7 +438,9 @@ function syncMoodState(time) {
 
     let desiredMood = "calm";
 
-    for (const item of timeline) {
+    for (let i = 0; i < timeline.length; i++) {
+
+        const item = timeline[i];
 
         if (item.moodAtStart && time >= item.start) {
 
@@ -496,8 +505,49 @@ function setBilingualContent(element, englishText, spanishText) {
 
 
 //==================================================
-// MINIJUEGO / DEDICATORIA ESPECIAL DEL SILENCIO FINAL
+// MENÚ / CONTROL INTERACTIVO DEL FINAL (3:26.28 -> 3:36.13)
 //==================================================
+
+function ensureRippleElement() {
+
+    if (rippleEl || !lyricsLayer) {
+        return;
+    }
+
+    rippleEl = document.createElement("div");
+    rippleEl.className = "guillotine-heartbeat-pulse";
+    lyricsLayer.appendChild(rippleEl);
+
+}
+
+function triggerPulseAt(clientX, clientY) {
+
+    ensureRippleElement();
+
+    if (!rippleEl) {
+        return;
+    }
+
+    const x = typeof clientX === "number" ? clientX : window.innerWidth * 0.5;
+    const y = typeof clientY === "number" ? clientY : window.innerHeight * 0.5;
+
+    rippleEl.classList.remove("expand");
+    rippleEl.style.transform = `translate3d(${x - 12}px, ${y - 12}px, 0) scale(0.3)`;
+    rippleEl.style.opacity = "0.85";
+
+    requestAnimationFrame(() => {
+
+        if (!rippleEl) {
+            return;
+        }
+
+        rippleEl.classList.add("expand");
+        rippleEl.style.transform = `translate3d(${x - 12}px, ${y - 12}px, 0) scale(4.6)`;
+        rippleEl.style.opacity = "0";
+
+    });
+
+}
 
 function ensureFinaleCard() {
 
@@ -525,14 +575,38 @@ function ensureFinaleCard() {
 
     }
 
-    finaleHintEl = document.createElement("span");
-    finaleHintEl.className = "finale-hint";
-    finaleHintEl.textContent = "Tocá el núcleo para enviar un latido · Tap the core for a heartbeat";
+    const menuBar = document.createElement("div");
+    menuBar.className = "finale-menu";
+
+    const prevBtn = document.createElement("button");
+    prevBtn.type = "button";
+    prevBtn.className = "finale-btn";
+    prevBtn.textContent = "← Anterior";
+    prevBtn.addEventListener("click", (e) => {
+
+        e.stopPropagation();
+        stepFinaleBeat(-1, e.clientX, e.clientY);
+
+    });
+
+    const nextBtn = document.createElement("button");
+    nextBtn.type = "button";
+    nextBtn.className = "finale-btn finale-btn-primary";
+    nextBtn.textContent = "Cambiar frase →";
+    nextBtn.addEventListener("click", (e) => {
+
+        e.stopPropagation();
+        stepFinaleBeat(1, e.clientX, e.clientY);
+
+    });
+
+    menuBar.appendChild(prevBtn);
+    menuBar.appendChild(nextBtn);
 
     finaleCard.appendChild(finaleEnEl);
     finaleCard.appendChild(finaleEsEl);
     finaleCard.appendChild(finaleDotsEl);
-    finaleCard.appendChild(finaleHintEl);
+    finaleCard.appendChild(menuBar);
 
     lyricsLayer.appendChild(finaleCard);
 
@@ -544,7 +618,10 @@ function renderFinaleBeat(index) {
         return;
     }
 
-    const beat = FINALE_BEATS[index % FINALE_BEATS.length];
+    const len = FINALE_BEATS.length;
+    finaleIndex = ((index % len) + len) % len;
+
+    const beat = FINALE_BEATS[finaleIndex];
     finaleEnEl.textContent = beat.en;
     finaleEsEl.textContent = beat.es;
 
@@ -552,7 +629,7 @@ function renderFinaleBeat(index) {
 
     for (let i = 0; i < dots.length; i++) {
 
-        if (i <= (index % FINALE_BEATS.length)) {
+        if (i === finaleIndex) {
 
             dots[i].classList.add("lit");
 
@@ -567,37 +644,14 @@ function renderFinaleBeat(index) {
 
 }
 
-function spawnHeartbeatRipple(clientX, clientY) {
+function stepFinaleBeat(delta, clientX, clientY) {
 
-    if (!lyricsLayer) {
+    if (!running || !finaleActive) {
         return;
     }
 
-    const x = typeof clientX === "number" ? clientX : window.innerWidth * 0.5;
-    const y = typeof clientY === "number" ? clientY : window.innerHeight * 0.5;
-
-    const ripple = document.createElement("div");
-    ripple.className = "guillotine-heartbeat-pulse";
-    ripple.style.left = `${x}px`;
-    ripple.style.top = `${y}px`;
-
-    lyricsLayer.appendChild(ripple);
-
-    requestAnimationFrame(() => {
-
-        ripple.classList.add("expand");
-
-    });
-
-    scheduleTimeout(() => {
-
-        if (ripple.parentNode) {
-
-            ripple.parentNode.removeChild(ripple);
-
-        }
-
-    }, 700);
+    renderFinaleBeat(finaleIndex + delta);
+    triggerPulseAt(clientX, clientY);
 
 }
 
@@ -607,9 +661,11 @@ function handleScenePulse(event) {
         return;
     }
 
-    finalePulseClicks += 1;
-    renderFinaleBeat(finalePulseClicks);
-    spawnHeartbeatRipple(event.clientX, event.clientY);
+    if (event.target && event.target.closest && event.target.closest(".finale-menu")) {
+        return;
+    }
+
+    stepFinaleBeat(1, event.clientX, event.clientY);
 
 }
 
@@ -620,7 +676,7 @@ function updateFinaleWindow(time) {
     if (inWindow && !finaleActive) {
 
         finaleActive = true;
-        finalePulseClicks = 0;
+        finaleIndex = 0;
         ensureFinaleCard();
         renderFinaleBeat(0);
 
@@ -638,15 +694,6 @@ function updateFinaleWindow(time) {
     else if (!inWindow && finaleActive) {
 
         hideFinaleCard();
-
-    }
-    else if (inWindow && finaleActive && finaleCard) {
-
-        // Avance suave cada ~2.5s si no se toca el núcleo
-        const elapsed = time - FINALE_WINDOW.start;
-        const autoIndex = Math.floor(elapsed / 2.5);
-        const combinedIndex = Math.max(autoIndex, finalePulseClicks);
-        renderFinaleBeat(combinedIndex);
 
     }
 
@@ -667,7 +714,6 @@ function hideFinaleCard() {
     finaleCard = null;
     finaleEnEl = null;
     finaleEsEl = null;
-    finaleHintEl = null;
     finaleDotsEl = null;
 
     scheduleTimeout(() => {
@@ -717,7 +763,8 @@ export function createGuillotineLyrics() {
 
             running = true;
             currentMood = "calm";
-            finalePulseClicks = 0;
+            lastMoodTime = -1;
+            finaleIndex = 0;
             lastFrameTime = performance.now();
             clearElements();
             lyricsLayer.classList.add("active");
@@ -734,6 +781,7 @@ export function createGuillotineLyrics() {
 
             running = false;
             currentMood = "reset";
+            lastMoodTime = -1;
             clearElements();
             lyricsLayer.classList.remove("active");
 
@@ -755,7 +803,6 @@ export function createGuillotineLyrics() {
             const dtMs = now - lastFrameTime;
             lastFrameTime = now;
 
-            // Limita frecuencia de actualización en equipos de baja potencia (~30-60fps estable)
             if (dtMs < 14) {
                 return;
             }
@@ -1134,6 +1181,14 @@ function clearElements() {
 
     clearAllScheduledTimeouts();
     hideFinaleCard();
+
+    if (rippleEl && rippleEl.parentNode) {
+
+        rippleEl.parentNode.removeChild(rippleEl);
+
+    }
+
+    rippleEl = null;
 
     for (let i = 0; i < activeElements.length; i++) {
 
