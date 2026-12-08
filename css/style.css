@@ -1928,142 +1928,91 @@ body {
 =========================================================*/
 
 body.guillotine-focus-active #scene canvas {
-    filter: brightness(0.68) contrast(1.04);
-    transition: filter 0.8s ease;
+  filter: brightness(0.68) contrast(1.04);
+  transition: filter 0.8s ease;
 }
 
 #guillotine-lyrics-layer {
-
-    position: fixed;
-
-    inset: 0;
-
-    width: 100%;
-    height: 100%;
-
-    z-index: 50;
-
-    pointer-events: none;
-
-    overflow: hidden;
-
-    opacity: 0;
-
-    transition:
-        opacity 0.35s ease;
-
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  min-height: 100dvh;
+  z-index: 50;
+  pointer-events: none;
+  overflow: hidden;
+  opacity: 0;
+  transition:
+    opacity 0.35s ease;
 }
 
 #guillotine-lyrics-layer.active {
-
-    opacity: 1;
-
+  opacity: 1;
 }
 
 .guillotine-lyric {
-
-    position: fixed;
-
-    z-index: 51;
-
-    max-width: min(38vw, 540px);
-
-    padding: 10px 18px;
-
-    color: rgba(255, 255, 255, 0.96);
-
-    font-family: "Cormorant Garamond", serif;
-
-    font-size: clamp(1.2rem, 2.3vw, 2.35rem);
-
-    font-weight: 600;
-
-    line-height: 1.18;
-
-    letter-spacing: 0.4px;
-
-    text-align: center;
-
-    white-space: normal;
-
-    text-shadow:
-        0 0 8px rgba(0, 0, 0, 0.95),
-        0 0 20px rgba(185, 135, 255, 0.45);
-
-    opacity: 0;
-
-    transform: translateY(14px) scale(0.96);
-
-    transition:
-        opacity 0.42s ease,
-        transform 0.48s cubic-bezier(0.22, 1, 0.36, 1);
-
+  position: fixed;
+  z-index: 51;
+  max-width: min(38vw, 540px);
+  padding: 10px 18px;
+  color: rgba(255, 255, 255, 0.96);
+  font-family: "Cormorant Garamond", serif;
+  font-size: clamp(1.2rem, 2.3vw, 2.35rem);
+  font-weight: 600;
+  line-height: 1.18;
+  letter-spacing: 0.4px;
+  text-align: center;
+  white-space: normal;
+  overflow-wrap: break-word;
+  text-shadow:
+    0 0 8px rgba(0, 0, 0, 0.95),
+    0 0 20px rgba(185, 135, 255, 0.45);
+  opacity: 0;
+  transform: translate3d(0, 14px, 0) scale(0.96);
+  transition:
+    opacity 0.42s ease,
+    transform 0.48s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .guillotine-lyric.show {
-
-    opacity: 1;
-
-    transform: translateY(0) scale(1);
-
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1);
 }
 
 .guillotine-lyric.hide {
-
-    opacity: 0;
-
-    transform: translateY(-12px) scale(0.97);
-
+  opacity: 0;
+  transform: translate3d(0, -12px, 0) scale(0.97);
 }
 
 .guillotine-lyric.lyrics-left {
-
-    left: clamp(16px, 5vw, 96px);
-
-    top: 50%;
-
-    transform: translateY(calc(-50% + 14px)) scale(0.96);
-
+  left: clamp(16px, 5vw, 96px);
+  top: 50%;
+  transform: translate3d(0, calc(-50% + 14px), 0) scale(0.96);
 }
 
 .guillotine-lyric.lyrics-left.show {
-
-    transform: translateY(-50%) scale(1);
-
+  transform: translate3d(0, -50%, 0) scale(1);
 }
 
 .guillotine-lyric.lyrics-right {
-
-    right: clamp(16px, 5vw, 96px);
-
-    top: 50%;
-
-    transform: translateY(calc(-50% + 14px)) scale(0.96);
-
+  right: clamp(16px, 5vw, 96px);
+  top: 50%;
+  transform: translate3d(0, calc(-50% + 14px), 0) scale(0.96);
 }
 
 .guillotine-lyric.lyrics-right.show {
-
-    transform: translateY(-50%) scale(1);
-
+  transform: translate3d(0, -50%, 0) scale(1);
 }
 
 .guillotine-lyric.lyrics-bottom {
-
-    left: 50%;
-
-    bottom: clamp(24px, 7vh, 84px);
-
-    max-width: min(76vw, 760px);
-
-    transform: translateX(-50%) translateY(14px) scale(0.96);
-
+  left: 50%;
+  bottom: clamp(24px, 7vh, 84px);
+  max-width: min(76vw, 760px);
+  transform: translate3d(-50%, 14px, 0) scale(0.96);
 }
 
 .guillotine-lyric.lyrics-bottom.show {
-
-    transform: translateX(-50%) translateY(0) scale(1);
-
+  transform: translate3d(-50%, 0, 0) scale(1);
 }
 
 /*--------------------------------------------------
@@ -2072,228 +2021,259 @@ body.guillotine-focus-active #scene canvas {
 --------------------------------------------------*/
 
 .guillotine-vocal-part {
-
-    position: fixed;
-
-    left: 50%;
-    bottom: clamp(22px, 7vh, 78px);
-
-    z-index: 52;
-
-    max-width: 90vw;
-
-    color: rgba(255, 255, 255, 0.98);
-
-    font-family: "Cormorant Garamond", serif;
-
-    font-size: clamp(1.3rem, 3vw, 2.75rem);
-
-    font-weight: 700;
-
-    line-height: 1;
-
-    letter-spacing: 1px;
-
-    white-space: nowrap;
-
-    pointer-events: none;
-
-    opacity: 0;
-
-    transform: translate(-50%, 10px) scale(0.9);
-
-    text-shadow:
-        0 0 8px rgba(0, 0, 0, 1),
-        0 0 22px rgba(185, 135, 255, 0.55);
-
-    transition:
-        opacity 190ms cubic-bezier(0.22, 1, 0.36, 1),
-        transform 190ms cubic-bezier(0.22, 1, 0.36, 1);
-
+  position: fixed;
+  left: 50%;
+  bottom: clamp(22px, 7vh, 78px);
+  z-index: 52;
+  max-width: 90vw;
+  color: rgba(255, 255, 255, 0.98);
+  font-family: "Cormorant Garamond", serif;
+  font-size: clamp(1.3rem, 3vw, 2.75rem);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 1px;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transform: translate3d(-50%, 10px, 0) scale(0.9);
+  text-shadow:
+    0 0 8px rgba(0, 0, 0, 1),
+    0 0 22px rgba(185, 135, 255, 0.55);
+  transition:
+    opacity 190ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 190ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .guillotine-vocal-part.show {
-
-    opacity: 1;
-
-    transform: translate(-50%, -18px) scale(1.03);
-
+  opacity: 1;
+  transform: translate3d(-50%, -18px, 0) scale(1.03);
 }
 
 .guillotine-vocal-part.hide {
+  opacity: 0;
+  transform: translate3d(-50%, 14px, 0) scale(0.9);
+  transition:
+    opacity 220ms cubic-bezier(0.4, 0, 1, 1),
+    transform 220ms cubic-bezier(0.4, 0, 1, 1);
+}
 
-    opacity: 0;
+/*--------------------------------------------------
+ CELULAR VERTICAL (PORTRAIT):
+ PRESENTACIÓN CUIDADA, MÁS LEGIBLE Y ESTILIZADA
+--------------------------------------------------*/
 
-    transform: translate(-50%, 14px) scale(0.9);
+@media (max-width: 768px) and (orientation: portrait) {
 
-    transition:
-        opacity 220ms cubic-bezier(0.4, 0, 1, 1),
-        transform 220ms cubic-bezier(0.4, 0, 1, 1);
+  body.guillotine-focus-active #scene canvas {
+    filter: brightness(0.56) blur(1.2px);
+  }
+
+  .guillotine-lyric {
+    max-width: min(85vw, 380px);
+    padding: 13px 20px;
+    border-radius: 20px;
+    background: linear-gradient(
+      165deg,
+      rgba(44, 20, 76, 0.78),
+      rgba(13, 6, 26, 0.86)
+    );
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border: 1px solid rgba(224, 194, 255, 0.30);
+    box-shadow:
+      0 12px 30px rgba(0, 0, 0, 0.55),
+      0 0 24px rgba(185, 135, 255, 0.18),
+      inset 0 1px 0 rgba(255, 255, 255, 0.12);
+    font-size: clamp(1.24rem, 4.7vw, 1.52rem);
+    line-height: 1.22;
+    letter-spacing: 0.35px;
+  }
+
+  .guillotine-lyric.lyrics-left {
+    left: 50%;
+    right: auto;
+    top: max(76px, calc(env(safe-area-inset-top) + 56px));
+    transform: translate3d(-50%, 12px, 0) scale(0.97);
+  }
+
+  .guillotine-lyric.lyrics-left.show {
+    transform: translate3d(-50%, 0, 0) scale(1);
+  }
+
+  .guillotine-lyric.lyrics-left.hide {
+    transform: translate3d(-50%, -10px, 0) scale(0.97);
+  }
+
+  .guillotine-lyric.lyrics-right {
+    left: 50%;
+    right: auto;
+    top: auto;
+    bottom: max(92px, calc(env(safe-area-inset-bottom) + 72px));
+    transform: translate3d(-50%, 12px, 0) scale(0.97);
+  }
+
+  .guillotine-lyric.lyrics-right.show {
+    transform: translate3d(-50%, 0, 0) scale(1);
+  }
+
+  .guillotine-lyric.lyrics-right.hide {
+    transform: translate3d(-50%, -10px, 0) scale(0.97);
+  }
+
+  .guillotine-lyric.lyrics-bottom {
+    left: 50%;
+    bottom: max(26px, calc(env(safe-area-inset-bottom) + 16px));
+    max-width: min(88vw, 390px);
+  }
+
+  .guillotine-lyric .lyric-en {
+    font-weight: 600;
+    color: #FFFFFF;
+  }
+
+  .guillotine-lyric .lyric-es {
+    margin-top: 6px;
+    padding-top: 5px;
+    border-top: 1px solid rgba(216, 180, 254, 0.16);
+    font-size: clamp(0.84rem, 3.3vw, 0.96rem);
+    line-height: 1.3;
+    letter-spacing: 0.15px;
+    color: rgba(240, 224, 255, 0.90);
+  }
+
+  .guillotine-vocal-part {
+    bottom: max(28px, calc(env(safe-area-inset-bottom) + 18px));
+    padding: 8px 18px;
+    border-radius: 999px;
+    background: linear-gradient(
+      145deg,
+      rgba(36, 16, 62, 0.78),
+      rgba(14, 7, 26, 0.85)
+    );
+    border: 1px solid rgba(233, 213, 255, 0.30);
+    box-shadow:
+      0 8px 22px rgba(0, 0, 0, 0.45),
+      0 0 18px rgba(185, 135, 255, 0.20);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    font-size: clamp(1.25rem, 5.2vw, 1.68rem);
+    letter-spacing: 0.8px;
+  }
 
 }
 
 /*--------------------------------------------------
- CELULARES (IPHONE 15 PRO MAX, IPHONE Y ANDROID):
- CAPSULA MÁGICA PARA QUE SE DISTINGAN DEL NÚCLEO
+ CELULAR HORIZONTAL (LANDSCAPE):
+ EVITA QUE SE ESTIRE O TAPE EL CENTRO
 --------------------------------------------------*/
 
-@media (max-width: 768px) {
+@media (max-width: 932px) and (orientation: landscape) {
 
-    body.guillotine-focus-active #scene canvas {
-        filter: brightness(0.54) blur(1.4px);
-    }
+  body.guillotine-focus-active #scene canvas {
+    filter: brightness(0.64) contrast(1.04);
+  }
 
-    .guillotine-lyric {
+  .guillotine-lyric {
+    max-width: min(34vw, 340px);
+    padding: 9px 14px;
+    border-radius: 16px;
+    background: rgba(16, 9, 30, 0.72);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border: 1px solid rgba(216, 180, 254, 0.22);
+    font-size: clamp(1.05rem, 2.5vw, 1.38rem);
+    line-height: 1.18;
+  }
 
-        max-width: min(86vw, 390px);
+  .guillotine-lyric.lyrics-left {
+    left: max(14px, calc(env(safe-area-inset-left) + 10px));
+    right: auto;
+    top: 50%;
+    bottom: auto;
+    transform: translate3d(0, calc(-50% + 10px), 0) scale(0.97);
+  }
 
-        padding: 12px 18px;
+  .guillotine-lyric.lyrics-left.show {
+    transform: translate3d(0, -50%, 0) scale(1);
+  }
 
-        border-radius: 18px;
+  .guillotine-lyric.lyrics-left.hide {
+    transform: translate3d(0, -50%, 0) scale(0.96);
+  }
 
-        background: radial-gradient(
-            circle at top,
-            rgba(38, 18, 66, 0.78),
-            rgba(12, 6, 24, 0.84)
-        );
+  .guillotine-lyric.lyrics-right {
+    left: auto;
+    right: max(14px, calc(env(safe-area-inset-right) + 10px));
+    top: 50%;
+    bottom: auto;
+    transform: translate3d(0, calc(-50% + 10px), 0) scale(0.97);
+  }
 
-        backdrop-filter: blur(12px);
-        -webkit-backdrop-filter: blur(12px);
+  .guillotine-lyric.lyrics-right.show {
+    transform: translate3d(0, -50%, 0) scale(1);
+  }
 
-        border: 1px solid rgba(216, 180, 254, 0.32);
+  .guillotine-lyric.lyrics-right.hide {
+    transform: translate3d(0, -50%, 0) scale(0.96);
+  }
 
-        box-shadow:
-            0 10px 28px rgba(0, 0, 0, 0.55),
-            0 0 22px rgba(185, 135, 255, 0.22);
+  .guillotine-lyric.lyrics-bottom,
+  .guillotine-vocal-part {
+    bottom: max(12px, calc(env(safe-area-inset-bottom) + 8px));
+  }
 
-        font-size: clamp(1.22rem, 4.9vw, 1.55rem);
+  .guillotine-vocal-part {
+    padding: 6px 14px;
+    font-size: clamp(1.05rem, 3.2vw, 1.45rem);
+  }
 
-        line-height: 1.2;
-
-    }
-
-    /* En vertical en celular, izquierda va arriba del núcleo y derecha abajo del núcleo */
-    .guillotine-lyric.lyrics-left {
-
-        left: 50%;
-        right: auto;
-        top: max(76px, calc(env(safe-area-inset-top) + 58px));
-        transform: translate3d(-50%, 12px, 0) scale(0.96);
-
-    }
-
-    .guillotine-lyric.lyrics-left.show {
-
-        transform: translate3d(-50%, 0, 0) scale(1);
-
-    }
-
-    .guillotine-lyric.lyrics-left.hide {
-
-        transform: translate3d(-50%, -10px, 0) scale(0.96);
-
-    }
-
-    .guillotine-lyric.lyrics-right {
-
-        left: 50%;
-        right: auto;
-        top: auto;
-        bottom: max(92px, calc(env(safe-area-inset-bottom) + 74px));
-        transform: translate3d(-50%, 12px, 0) scale(0.96);
-
-    }
-
-    .guillotine-lyric.lyrics-right.show {
-
-        transform: translate3d(-50%, 0, 0) scale(1);
-
-    }
-
-    .guillotine-lyric.lyrics-right.hide {
-
-        transform: translate3d(-50%, -10px, 0) scale(0.96);
-
-    }
-
-    .guillotine-lyric.lyrics-bottom {
-
-        bottom: max(26px, calc(env(safe-area-inset-bottom) + 16px));
-        max-width: min(88vw, 400px);
-
-    }
-
-    .guillotine-lyric .lyric-es {
-
-        margin-top: 5px;
-        font-size: clamp(0.82rem, 3.4vw, 0.96rem);
-        color: #E9D5FF;
-
-    }
-
-    .guillotine-vocal-part {
-
-        bottom: max(28px, calc(env(safe-area-inset-bottom) + 18px));
-        padding: 7px 16px;
-        border-radius: 999px;
-        background: rgba(18, 9, 34, 0.72);
-        border: 1px solid rgba(233, 213, 255, 0.28);
-        backdrop-filter: blur(8px);
-        -webkit-backdrop-filter: blur(8px);
-        font-size: clamp(1.25rem, 5.4vw, 1.75rem);
-
-    }
+  .guillotine-lyric .lyric-es {
+    margin-top: 4px;
+    font-size: clamp(0.72rem, 1.5vw, 0.86rem);
+  }
 
 }
 
-@media (max-width: 360px) {
+@media (max-width: 360px) and (orientation: portrait) {
 
-    .guillotine-lyric {
+  .guillotine-lyric {
+    max-width: 90vw;
+    font-size: 1.08rem;
+    padding: 10px 14px;
+  }
 
-        max-width: 90vw;
-        font-size: 1.08rem;
-        padding: 10px 14px;
+  .guillotine-lyric .lyric-es {
+    font-size: 0.78rem;
+  }
 
-    }
-
-    .guillotine-vocal-part {
-
-        font-size: 1.15rem;
-
-    }
+  .guillotine-vocal-part {
+    font-size: 1.15rem;
+  }
 
 }
 
 @media (max-height: 520px) and (orientation: landscape) {
 
-    .guillotine-lyric.lyrics-bottom,
-    .guillotine-vocal-part {
+  .guillotine-lyric.lyrics-bottom,
+  .guillotine-vocal-part {
+    bottom: 10px;
+  }
 
-        bottom: 12px;
-
-    }
-
-    .guillotine-vocal-part {
-
-        font-size: clamp(1.05rem, 3.2vw, 1.5rem);
-
-    }
+  .guillotine-vocal-part {
+    font-size: clamp(1.05rem, 3.2vw, 1.5rem);
+  }
 
 }
 
 @media (min-width: 1440px) {
 
-    .folder-panel {
+  .folder-panel {
+    width: min(480px, 100%);
+  }
 
-        width: min(480px, 100%);
-
-    }
-
-    #message-system {
-
-        width: min(700px, calc(100vw - 80px));
-
-    }
+  #message-system {
+    width: min(700px, calc(100vw - 80px));
+  }
 
 }
 
@@ -2303,36 +2283,30 @@ body.guillotine-focus-active #scene canvas {
 
 .guillotine-lyric .lyric-en,
 .guillotine-vocal-part .lyric-en {
-
-    display: block;
-
+  display: block;
 }
 
 .guillotine-lyric .lyric-es {
-
-    display: block;
-    margin-top: 3px;
-    font-family: "Poppins", sans-serif;
-    font-size: clamp(0.72rem, 1.15vw, 1.05rem);
-    font-weight: 400;
-    letter-spacing: 0.2px;
-    color: rgba(233, 213, 255, 0.84);
-    text-shadow:
-        0 0 8px rgba(0, 0, 0, 0.95),
-        0 0 14px rgba(168, 85, 247, 0.35);
-
+  display: block;
+  margin-top: 3px;
+  font-family: "Poppins", sans-serif;
+  font-size: clamp(0.72rem, 1.15vw, 1.05rem);
+  font-weight: 400;
+  letter-spacing: 0.2px;
+  color: rgba(233, 213, 255, 0.84);
+  text-shadow:
+    0 0 8px rgba(0, 0, 0, 0.95),
+    0 0 14px rgba(168, 85, 247, 0.35);
 }
 
 .guillotine-vocal-part .lyric-es {
-
-    display: block;
-    margin-top: 4px;
-    font-family: "Poppins", sans-serif;
-    font-size: clamp(0.68rem, 1.1vw, 0.95rem);
-    font-weight: 400;
-    letter-spacing: 0.4px;
-    color: rgba(233, 213, 255, 0.82);
-
+  display: block;
+  margin-top: 4px;
+  font-family: "Poppins", sans-serif;
+  font-size: clamp(0.68rem, 1.1vw, 0.95rem);
+  font-weight: 400;
+  letter-spacing: 0.4px;
+  color: rgba(233, 213, 255, 0.82);
 }
 
 /*--------------------------------------------------
@@ -2340,151 +2314,125 @@ body.guillotine-focus-active #scene canvas {
 --------------------------------------------------*/
 
 .guillotine-finale-card {
-
-    position: fixed;
-    left: 50%;
-    bottom: max(28px, calc(env(safe-area-inset-bottom) + 22px));
-    transform: translate3d(-50%, 16px, 0);
-    width: min(680px, calc(100vw - 32px));
-    padding: 20px 24px;
-    border-radius: 22px;
-    background: linear-gradient(
-        145deg,
-        rgba(24, 12, 42, 0.92),
-        rgba(11, 5, 21, 0.94)
-    );
-    backdrop-filter: blur(16px);
-    -webkit-backdrop-filter: blur(16px);
-    border: 1px solid rgba(216, 180, 254, 0.34);
-    box-shadow:
-        0 14px 40px rgba(0, 0, 0, 0.65),
-        0 0 28px rgba(185, 135, 255, 0.2);
-    text-align: center;
-    opacity: 0;
-    pointer-events: auto;
-    transition: opacity 0.45s ease, transform 0.45s ease;
-    z-index: 55;
-
+  position: fixed;
+  left: 50%;
+  bottom: max(28px, calc(env(safe-area-inset-bottom) + 22px));
+  transform: translate3d(-50%, 16px, 0);
+  width: min(680px, calc(100vw - 32px));
+  padding: 20px 24px;
+  border-radius: 22px;
+  background: linear-gradient(
+    145deg,
+    rgba(24, 12, 42, 0.92),
+    rgba(11, 5, 21, 0.94)
+  );
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(216, 180, 254, 0.34);
+  box-shadow:
+    0 14px 40px rgba(0, 0, 0, 0.65),
+    0 0 28px rgba(185, 135, 255, 0.2);
+  text-align: center;
+  opacity: 0;
+  pointer-events: auto;
+  transition: opacity 0.45s ease, transform 0.45s ease;
+  z-index: 55;
 }
 
 .guillotine-finale-card.show {
-
-    opacity: 1;
-    transform: translate3d(-50%, 0, 0);
-
+  opacity: 1;
+  transform: translate3d(-50%, 0, 0);
 }
 
 .guillotine-finale-card.hide {
-
-    opacity: 0;
-    transform: translate3d(-50%, 10px, 0);
-
+  opacity: 0;
+  transform: translate3d(-50%, 10px, 0);
 }
 
 .guillotine-finale-card .finale-en {
-
-    display: block;
-    font-family: "Cormorant Garamond", serif;
-    font-size: clamp(1.35rem, 2.5vw, 2.05rem);
-    font-weight: 600;
-    line-height: 1.22;
-    color: #F3E8FF;
-    text-shadow: 0 2px 10px rgba(0, 0, 0, 0.92);
-
+  display: block;
+  font-family: "Cormorant Garamond", serif;
+  font-size: clamp(1.35rem, 2.5vw, 2.05rem);
+  font-weight: 600;
+  line-height: 1.22;
+  color: #F3E8FF;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.92);
 }
 
 .guillotine-finale-card .finale-es {
-
-    display: block;
-    margin-top: 6px;
-    font-family: "Poppins", sans-serif;
-    font-size: clamp(0.85rem, 1.35vw, 1.1rem);
-    font-weight: 400;
-    line-height: 1.35;
-    color: rgba(233, 213, 255, 0.88);
-
+  display: block;
+  margin-top: 6px;
+  font-family: "Poppins", sans-serif;
+  font-size: clamp(0.85rem, 1.35vw, 1.1rem);
+  font-weight: 400;
+  line-height: 1.35;
+  color: rgba(233, 213, 255, 0.88);
 }
 
 .finale-dots {
-
-    display: flex;
-    justify-content: center;
-    gap: 8px;
-    margin-top: 12px;
-
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 12px;
 }
 
 .finale-dot {
-
-    width: 7px;
-    height: 7px;
-    border-radius: 50%;
-    background: rgba(216, 180, 254, 0.24);
-    transition: transform 0.2s ease, background 0.2s ease;
-
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: rgba(216, 180, 254, 0.24);
+  transition: transform 0.2s ease, background 0.2s ease;
 }
 
 .finale-dot.lit {
-
-    background: #E9D5FF;
-    transform: scale(1.25);
-
+  background: #E9D5FF;
+  transform: scale(1.25);
 }
 
 .finale-menu {
-
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 10px;
-    margin-top: 14px;
-
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 14px;
 }
 
 .finale-btn {
-
-    min-height: 38px;
-    padding: 8px 15px;
-    border-radius: 999px;
-    border: 1px solid rgba(216, 180, 254, 0.35);
-    background: rgba(255, 255, 255, 0.06);
-    color: #F3E8FF;
-    font-family: "Poppins", sans-serif;
-    font-size: 0.8rem;
-    cursor: pointer;
-    touch-action: manipulation;
-
+  min-height: 38px;
+  padding: 8px 15px;
+  border-radius: 999px;
+  border: 1px solid rgba(216, 180, 254, 0.35);
+  background: rgba(255, 255, 255, 0.06);
+  color: #F3E8FF;
+  font-family: "Poppins", sans-serif;
+  font-size: 0.8rem;
+  cursor: pointer;
+  touch-action: manipulation;
 }
 
 .finale-btn-primary {
-
-    background: rgba(168, 85, 247, 0.28);
-    border-color: rgba(233, 213, 255, 0.55);
-
+  background: rgba(168, 85, 247, 0.28);
+  border-color: rgba(233, 213, 255, 0.55);
 }
 
 .finale-btn-finish {
-
-    background: rgba(236, 72, 153, 0.24);
-    border-color: rgba(249, 168, 212, 0.55);
-    color: #FCE7F3;
-    font-weight: 500;
-
+  background: rgba(236, 72, 153, 0.24);
+  border-color: rgba(249, 168, 212, 0.55);
+  color: #FCE7F3;
+  font-weight: 500;
 }
 
 .guillotine-heartbeat-pulse {
-
-    position: fixed;
-    left: 0;
-    top: 0;
-    width: 24px;
-    height: 24px;
-    border-radius: 50%;
-    border: 1.5px solid rgba(233, 213, 255, 0.85);
-    opacity: 0;
-    pointer-events: none;
-    transform: translate3d(-999px, -999px, 0) scale(0.3);
-    transition: transform 550ms ease-out, opacity 550ms ease-out;
-    z-index: 54;
-
+  position: fixed;
+  left: 0;
+  top: 0;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(233, 213, 255, 0.85);
+  opacity: 0;
+  pointer-events: none;
+  transform: translate3d(-999px, -999px, 0) scale(0.3);
+  transition: transform 550ms ease-out, opacity 550ms ease-out;
+  z-index: 54;
 }

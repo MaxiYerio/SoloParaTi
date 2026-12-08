@@ -2,6 +2,7 @@
 
 let camera;
 
+let baseZ = 12;
 let targetZ = 12;
 
 
@@ -39,15 +40,61 @@ const FOCUS_SMOOTH = 0.045;
 
 
 //--------------------------------------------------
+// DISTANCIA BASE RESPONSIVA (ROTACIÓN / RESOLUCIÓN)
+//--------------------------------------------------
+
+export function setBaseCameraZ(newBaseZ, updateTarget = false) {
+
+    const clamped =
+        Math.max(
+            MIN_Z,
+            Math.min(
+                MAX_Z,
+                newBaseZ
+            )
+        );
+
+    baseZ = clamped;
+
+    if (updateTarget && !focusMode) {
+
+        targetZ = clamped;
+
+    }
+
+}
+
+
+//--------------------------------------------------
 // INICIALIZAR
 //--------------------------------------------------
 
-export function setupCameraController(cam) {
+export function setupCameraController(cam, initialZ = null) {
 
     camera = cam;
 
-    targetZ =
-        camera.position.z;
+    if (typeof initialZ === "number") {
+
+        baseZ =
+            Math.max(
+                MIN_Z,
+                Math.min(
+                    MAX_Z,
+                    initialZ
+                )
+            );
+
+        targetZ = baseZ;
+
+    }
+    else {
+
+        targetZ =
+            camera.position.z;
+
+        baseZ = targetZ;
+
+    }
 
 
     //--------------------------------------------------
@@ -233,10 +280,10 @@ export function exitCameraFocus() {
 
 
     //--------------------------------------------------
-    // VOLVER AL ZOOM NORMAL
+    // VOLVER AL ZOOM BASE DE LA PANTALLA ACTUAL
     //--------------------------------------------------
 
-    targetZ = 12;
+    targetZ = baseZ;
 
 }
 
