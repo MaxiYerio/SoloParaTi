@@ -1,10 +1,13 @@
+// js/music.js
+
 //--------------------------------------------------
 // CONFIGURACIÓN
 //--------------------------------------------------
 
 const MUSIC_FOLDER = "./assets/audio/";
 
-const FADE_TIME = 1800;
+const FADE_TIME = 4200;
+const BASE_VOLUME = 0.35;
 
 
 //--------------------------------------------------
@@ -16,7 +19,8 @@ const chihiro = new Audio(
 );
 
 chihiro.loop = true;
-chihiro.volume = 0;
+chihiro.preload = "auto";
+chihiro.playsInline = true;
 
 
 //--------------------------------------------------
@@ -28,11 +32,12 @@ const guillotine = new Audio(
 );
 
 guillotine.loop = false;
-guillotine.volume = 0;
+guillotine.preload = "auto";
+guillotine.playsInline = true;
 
 
 //--------------------------------------------------
-// AUDIO CONTEXT
+// AUDIO CONTEXT & ANALYSER
 //--------------------------------------------------
 
 let audioContext = null;
@@ -40,12 +45,17 @@ let analyser = null;
 
 
 //--------------------------------------------------
-// SOURCES
+// SOURCES & GAIN NODES (NECESARIO PARA FADE EN IPHONE / IOS)
 //--------------------------------------------------
 
 let chihiroSource = null;
+let chihiroGain = null;
+
 let guillotineSource = null;
+let guillotineGain = null;
+
 let currentSongSource = null;
+let currentSongGain = null;
 
 
 //--------------------------------------------------
@@ -53,12 +63,10 @@ let currentSongSource = null;
 //--------------------------------------------------
 
 const audioData = {
-
     bass: 0,
     mid: 0,
     treble: 0,
     overall: 0
-
 };
 
 
@@ -67,12 +75,10 @@ const audioData = {
 //--------------------------------------------------
 
 let currentSong = null;
-
 let guillotinePlaying = false;
-
 let guillotineStarting = false;
 
-let fadeAnimation = null;
+const activeFades = new WeakMap();
 
 
 //--------------------------------------------------
@@ -85,28 +91,17 @@ function initAudioAnalyzer() {
         return;
     }
 
-    const AudioContext =
+    const AudioContextClass =
         window.AudioContext ||
         window.webkitAudioContext;
 
-    audioContext =
-        new AudioContext();
+    audioContext = new AudioContextClass();
 
-    analyser =
-        audioContext.createAnalyser();
-
+    analyser = audioContext.createAnalyser();
     analyser.fftSize = 512;
+    analyser.smoothingTimeConstant = 0.68;
 
-    analyser.smoothingTimeConstant =
-        0.68;
-
-    analyser.connect(
-        audioContext.destination
-    );
-
-    console.log(
-        "[Music] Audio analyzer iniciado"
-    );
+    analyser.connect(audioContext.destination);
 
 }
 
@@ -119,18 +114,16 @@ function connectChihiroToAnalyzer() {
 
     initAudioAnalyzer();
 
-    if (chihiroSource) {
+    if (chihiroSource && chihiroGain) {
         return;
     }
 
-    chihiroSource =
-        audioContext.createMediaElementSource(
-            chihiro
-        );
+    chihiroSource = audioContext.createMediaElementSource(chihiro);
+    chihiroGain = audioContext.createGain();
+    chihiroGain.gain.setValueAtTime(0.0001, audioContext.currentTime);
 
-    chihiroSource.connect(
-        analyser
-    );
+    chihiroSource.connect(chihiroGain);
+    chihiroGain.connect(analyser);
 
 }
 
@@ -143,18 +136,16 @@ function connectGuillotineToAnalyzer() {
 
     initAudioAnalyzer();
 
-    if (guillotineSource) {
+    if (guillotineSource && guillotineGain) {
         return;
     }
 
-    guillotineSource =
-        audioContext.createMediaElementSource(
-            guillotine
-        );
+    guillotineSource = audioContext.createMediaElementSource(guillotine);
+    guillotineGain = audioContext.createGain();
+    guillotineGain.gain.setValueAtTime(0.0001, audioContext.currentTime);
 
-    guillotineSource.connect(
-        analyser
-    );
+    guillotineSource.connect(guillotineGain);
+    guillotineGain.connect(analyser);
 
 }
 
@@ -167,17 +158,17 @@ function connectSongToAnalyzer(song) {
 
     initAudioAnalyzer();
 
-    const source =
-        audioContext.createMediaElementSource(
-            song
-        );
+    const source = audioContext.createMediaElementSource(song);
+    const gainNode = audioContext.createGain();
+    gainNode.gain.setValueAtTime(0.0001, audioContext.currentTime);
 
-    source.connect(
-        analyser
-    );
+    source.connect(gainNode);
+    gainNode.connect(analyser);
 
-    currentSongSource =
-        source;
+    currentSongSource = source;
+    currentSongGain = gainNode;
+
+    return gainNode;
 
 }
 
@@ -208,16 +199,12 @@ function updateAudioData() {
         audioData.mid *= 0.86;
         audioData.treble *= 0.86;
         audioData.overall *= 0.86;
-
         return;
 
     }
 
     const hasAudio =
-        (
-            currentSong &&
-            !currentSong.paused
-        ) ||
+        (currentSong && !currentSong.paused) ||
         !guillotine.paused ||
         !chihiro.paused;
 
@@ -227,22 +214,13 @@ function updateAudioData() {
         audioData.mid *= 0.86;
         audioData.treble *= 0.86;
         audioData.overall *= 0.86;
-
         return;
 
     }
 
-    const bufferLength =
-        analyser.frequencyBinCount;
-
-    const frequencies =
-        new Uint8Array(
-            bufferLength
-        );
-
-    analyser.getByteFrequencyData(
-        frequencies
-    );
+    const bufferLength = analyser.frequencyBinCount;
+    const frequencies = new Uint8Array(bufferLength);
+    analyser.getByteFrequencyData(frequencies);
 
     let bass = 0;
     let mid = 0;
@@ -254,87 +232,36 @@ function updateAudioData() {
 
     let total = 0;
 
-    for (
-        let i = 0;
-        i < bufferLength;
-        i++
-    ) {
+    for (let i = 0; i < bufferLength; i++) {
 
-        const value =
-            frequencies[i] / 255;
-
+        const value = frequencies[i] / 255;
         total += value;
 
-        if (
-            i <
-            bufferLength * 0.08
-        ) {
-
+        if (i < bufferLength * 0.08) {
             bass += value;
             bassCount++;
-
         }
-
-        else if (
-            i <
-            bufferLength * 0.35
-        ) {
-
+        else if (i < bufferLength * 0.35) {
             mid += value;
             midCount++;
-
         }
-
         else {
-
             treble += value;
             trebleCount++;
-
         }
 
     }
 
-    bass =
-        bassCount > 0
-            ? bass / bassCount
-            : 0;
+    bass = bassCount > 0 ? bass / bassCount : 0;
+    mid = midCount > 0 ? mid / midCount : 0;
+    treble = trebleCount > 0 ? treble / trebleCount : 0;
 
-    mid =
-        midCount > 0
-            ? mid / midCount
-            : 0;
+    const overall = total / bufferLength;
 
-    treble =
-        trebleCount > 0
-            ? treble / trebleCount
-            : 0;
-
-    const overall =
-        total / bufferLength;
-
-    audioData.bass +=
-        (
-            bass -
-            audioData.bass
-        ) * 0.55;
-
-    audioData.mid +=
-        (
-            mid -
-            audioData.mid
-        ) * 0.28;
-
-    audioData.treble +=
-        (
-            treble -
-            audioData.treble
-        ) * 0.32;
-
-    audioData.overall +=
-        (
-            overall -
-            audioData.overall
-        ) * 0.30;
+    audioData.bass += (bass - audioData.bass) * 0.55;
+    audioData.mid += (mid - audioData.mid) * 0.28;
+    audioData.treble += (treble - audioData.treble) * 0.32;
+    audioData.overall += (overall - audioData.overall) * 0.30;
 
 }
 
@@ -346,7 +273,6 @@ function updateAudioData() {
 export function getAudioData() {
 
     updateAudioData();
-
     return audioData;
 
 }
@@ -358,10 +284,7 @@ export function getAudioData() {
 
 export function isSongPlaying() {
 
-    return (
-        currentSong !== null &&
-        !currentSong.paused
-    );
+    return currentSong !== null && !currentSong.paused;
 
 }
 
@@ -378,127 +301,106 @@ export function getGuillotineTime() {
 
 
 //--------------------------------------------------
-// FADE
+// FADE PROGRESIVO UNIVERSAL (PC, ANDROID E IPHONE)
 //--------------------------------------------------
 
 function fadeAudio(
     audio,
+    gainNode,
     targetVolume,
     duration = FADE_TIME
 ) {
 
-    return new Promise(
-        resolve => {
+    return new Promise(resolve => {
 
-            if (!audio) {
+        if (!audio) {
+            resolve();
+            return;
+        }
 
+        const clampedTarget = Math.max(0, Math.min(1, targetVolume));
+        const previousFrame = activeFades.get(audio);
+
+        if (previousFrame) {
+            cancelAnimationFrame(previousFrame);
+            activeFades.delete(audio);
+        }
+
+        // Mantener el elemento HTML en 1 cuando hay GainNode para que iOS/Android
+        // procesen el gain real sin doble atenuación ni saltos.
+        if (gainNode && audioContext) {
+            audio.volume = 1;
+        }
+
+        const startVolume = gainNode
+            ? gainNode.gain.value
+            : Math.max(0, Math.min(1, audio.volume));
+
+        const difference = clampedTarget - startVolume;
+
+        if (Math.abs(difference) < 0.001) {
+
+            if (gainNode && audioContext) {
+                gainNode.gain.setValueAtTime(clampedTarget, audioContext.currentTime);
+            }
+            else {
+                audio.volume = clampedTarget;
+            }
+
+            resolve();
+            return;
+
+        }
+
+        const startTime = performance.now();
+        const isFadeIn = difference > 0;
+
+        function animateFade(now) {
+
+            const elapsed = now - startTime;
+            const progress = Math.min(elapsed / duration, 1);
+
+            // Curva cúbica suave: arranca casi imperceptible y sube gradualmente
+            const eased = isFadeIn
+                ? progress * progress * progress
+                : 1 - Math.pow(1 - progress, 2.4);
+
+            const volume = Math.max(
+                0,
+                Math.min(1, startVolume + difference * eased)
+            );
+
+            if (gainNode && audioContext) {
+                gainNode.gain.setValueAtTime(volume, audioContext.currentTime);
+            }
+            else {
+                audio.volume = volume;
+            }
+
+            if (progress >= 1) {
+
+                if (gainNode && audioContext) {
+                    gainNode.gain.setValueAtTime(clampedTarget, audioContext.currentTime);
+                }
+                else {
+                    audio.volume = clampedTarget;
+                }
+
+                activeFades.delete(audio);
                 resolve();
-
                 return;
 
             }
 
-            targetVolume =
-                Math.max(
-                    0,
-                    Math.min(
-                        1,
-                        targetVolume
-                    )
-                );
-
-            if (fadeAnimation) {
-
-                cancelAnimationFrame(
-                    fadeAnimation
-                );
-
-                fadeAnimation = null;
-
-            }
-
-            const startVolume =
-                Math.max(
-                    0,
-                    Math.min(
-                        1,
-                        audio.volume
-                    )
-                );
-
-            const difference =
-                targetVolume -
-                startVolume;
-
-            const startTime =
-                performance.now();
-
-            function animateFade(now) {
-
-                const elapsed =
-                    now -
-                    startTime;
-
-                const progress =
-                    Math.min(
-                        elapsed / duration,
-                        1
-                    );
-
-                const eased =
-                    progress *
-                    (
-                        2 -
-                        progress
-                    );
-
-                let volume =
-                    startVolume +
-                    difference *
-                    eased;
-
-                volume =
-                    Math.max(
-                        0,
-                        Math.min(
-                            1,
-                            volume
-                        )
-                    );
-
-                audio.volume =
-                    volume;
-
-                if (
-                    progress >= 1
-                ) {
-
-                    audio.volume =
-                        targetVolume;
-
-                    fadeAnimation =
-                        null;
-
-                    resolve();
-
-                    return;
-
-                }
-
-                fadeAnimation =
-                    requestAnimationFrame(
-                        animateFade
-                    );
-
-            }
-
-            fadeAnimation =
-                requestAnimationFrame(
-                    animateFade
-                );
+            const frameId = requestAnimationFrame(animateFade);
+            activeFades.set(audio, frameId);
 
         }
-    );
+
+        const frameId = requestAnimationFrame(animateFade);
+        activeFades.set(audio, frameId);
+
+    });
 
 }
 
@@ -513,16 +415,10 @@ async function pauseChihiro() {
         return;
     }
 
-    await fadeAudio(
-        chihiro,
-        0,
-        650
-    );
+    await fadeAudio(chihiro, chihiroGain, 0, 1600);
 
     if (!chihiro.paused) {
-
         chihiro.pause();
-
     }
 
 }
@@ -534,73 +430,43 @@ async function pauseChihiro() {
 
 export async function startChihiro() {
 
-    if (
-        currentSong &&
-        !currentSong.paused
-    ) {
-
-        console.log(
-            "[Music] Chihiro no inicia: hay otra canción."
-        );
-
+    if (currentSong && !currentSong.paused) {
         return;
-
     }
 
-    if (
-        guillotinePlaying ||
-        guillotineStarting
-    ) {
-
-        console.log(
-            "[Music] Chihiro no inicia: Guillotine está activa."
-        );
-
+    if (guillotinePlaying || guillotineStarting) {
         return;
-
     }
 
     try {
 
         initAudioAnalyzer();
-
         connectChihiroToAnalyzer();
 
-        if (
-            audioContext.state ===
-            "suspended"
-        ) {
-
+        if (audioContext.state === "suspended") {
             await audioContext.resume();
-
         }
 
-        if (
-            chihiro.paused
-        ) {
+        if (chihiro.paused) {
+
+            if (chihiroGain && audioContext) {
+                chihiroGain.gain.setValueAtTime(0.0001, audioContext.currentTime);
+                chihiro.volume = 1;
+            }
+            else {
+                chihiro.volume = 0;
+            }
 
             await chihiro.play();
 
         }
 
-        await fadeAudio(
-            chihiro,
-            0.35
-        );
-
-        console.log(
-            "[Music] Chihiro reanudado en:",
-            chihiro.currentTime.toFixed(2),
-            "s"
-        );
+        await fadeAudio(chihiro, chihiroGain, BASE_VOLUME, 4800);
 
     }
     catch (error) {
 
-        console.warn(
-            "[Music] No se pudo iniciar/reanudar Chihiro:",
-            error
-        );
+        console.warn("[Music] No se pudo iniciar/reanudar Chihiro:", error);
 
     }
 
@@ -620,143 +486,80 @@ export async function playSong(
         return;
     }
 
-    console.log(
-        "[Music] Reproduciendo:",
-        filename
-    );
-
     initAudioAnalyzer();
 
-    if (
-        audioContext.state ===
-        "suspended"
-    ) {
-
+    if (audioContext.state === "suspended") {
         await audioContext.resume();
-
     }
 
     if (guillotinePlaying) {
-
         await stopGuillotine(false);
-
     }
 
     if (currentSong) {
 
-        await fadeAudio(
-            currentSong,
-            0,
-            600
-        );
-
+        await fadeAudio(currentSong, currentSongGain, 0, 1300);
         currentSong.pause();
-
         currentSong.currentTime = 0;
-
         currentSong = null;
-
         currentSongSource = null;
+        currentSongGain = null;
 
     }
 
     await pauseChihiro();
 
-    const song =
-        new Audio(
-            MUSIC_FOLDER +
-            filename
-        );
+    const song = new Audio(MUSIC_FOLDER + filename);
+    song.preload = "auto";
+    song.playsInline = true;
+    song.volume = 1;
 
-    song.volume = 0;
-
-    currentSong =
-        song;
-
-    connectSongToAnalyzer(
-        song
-    );
+    currentSong = song;
+    const songGain = connectSongToAnalyzer(song);
 
     song.addEventListener(
         "ended",
         async () => {
 
-            console.log(
-                "[Music] Terminó:",
-                filename
-            );
-
-            await fadeAudio(
-                song,
-                0,
-                600
-            );
-
+            await fadeAudio(song, songGain, 0, 1000);
             song.pause();
 
-            if (
-                currentSong ===
-                song
-            ) {
-
+            if (currentSong === song) {
                 currentSong = null;
                 currentSongSource = null;
-
+                currentSongGain = null;
             }
 
             resetAudioData();
 
-            if (
-                !guillotinePlaying &&
-                !guillotineStarting
-            ) {
-
+            if (!guillotinePlaying && !guillotineStarting) {
                 await startChihiro();
-
             }
 
             if (onEnded) {
-
                 onEnded();
-
             }
 
         },
-        {
-            once: true
-        }
+        { once: true }
     );
 
     try {
 
         await song.play();
-
-        await fadeAudio(
-            song,
-            0.35
-        );
+        await fadeAudio(song, songGain, BASE_VOLUME, 4400);
 
     }
     catch (error) {
 
-        console.error(
-            "[Music] No se pudo reproducir:",
-            error
-        );
-
+        console.error("[Music] No se pudo reproducir:", error);
         currentSong = null;
-
         currentSongSource = null;
-
+        currentSongGain = null;
         resetAudioData();
 
-        if (
-            !guillotinePlaying &&
-            !guillotineStarting
-        ) {
-
+        if (!guillotinePlaying && !guillotineStarting) {
             await startChihiro();
-
         }
 
     }
@@ -773,121 +576,70 @@ export async function playGuillotine(
 ) {
 
     if (guillotinePlaying || guillotineStarting) {
-
-        console.log(
-            "[Music] Guillotine ya está activa."
-        );
-
         return;
-
     }
 
     guillotineStarting = true;
 
-    console.log(
-        "[Music] Iniciando Guillotine"
-    );
-
     initAudioAnalyzer();
 
-    if (
-        audioContext.state ===
-        "suspended"
-    ) {
-
+    if (audioContext.state === "suspended") {
         await audioContext.resume();
-
     }
 
     connectGuillotineToAnalyzer();
 
     if (currentSong) {
 
-        await fadeAudio(
-            currentSong,
-            0,
-            600
-        );
-
+        await fadeAudio(currentSong, currentSongGain, 0, 1200);
         currentSong.pause();
-
         currentSong.currentTime = 0;
-
         currentSong = null;
-
         currentSongSource = null;
+        currentSongGain = null;
 
     }
 
-    // Siempre pausar Chihiro para que no suene encima
     await pauseChihiro();
 
     guillotinePlaying = true;
-
     guillotine.pause();
-
     guillotine.currentTime = 0;
 
-    guillotine.volume = 0;
+    if (guillotineGain && audioContext) {
+        guillotineGain.gain.setValueAtTime(0.0001, audioContext.currentTime);
+        guillotine.volume = 1;
+    }
+    else {
+        guillotine.volume = 0;
+    }
 
-    guillotine.onended =
-        async () => {
+    guillotine.onended = async () => {
 
-            console.log(
-                "[Music] Terminó Guillotine"
-            );
+        guillotinePlaying = false;
+        await fadeAudio(guillotine, guillotineGain, 0, 1000);
+        guillotine.pause();
+        resetAudioData();
 
-            guillotinePlaying = false;
+        if (onEnded) {
+            onEnded();
+        }
 
-            await fadeAudio(
-                guillotine,
-                0,
-                700
-            );
-
-            guillotine.pause();
-
-            resetAudioData();
-
-            await startChihiro();
-
-            if (onEnded) {
-
-                onEnded();
-
-            }
-
-        };
+    };
 
     try {
 
         await guillotine.play();
-
         guillotineStarting = false;
-
-        await fadeAudio(
-            guillotine,
-            0.35
-        );
-
-        console.log(
-            "[Music] Guillotine reproduciendo"
-        );
+        await fadeAudio(guillotine, guillotineGain, BASE_VOLUME, 4600);
 
     }
     catch (error) {
 
-        console.error(
-            "[Music] No se pudo reproducir Guillotine:",
-            error
-        );
-
+        console.error("[Music] No se pudo reproducir Guillotine:", error);
         guillotineStarting = false;
-
         guillotinePlaying = false;
-
         resetAudioData();
-
         await startChihiro();
 
     }
@@ -903,32 +655,19 @@ export async function stopGuillotine(
     resumeChihiroAfter = true
 ) {
 
-    console.log(
-        "[Music] Deteniendo Guillotine"
-    );
-
     guillotinePlaying = false;
-
     guillotineStarting = false;
-
     guillotine.onended = null;
 
-    await fadeAudio(
-        guillotine,
-        0,
-        600
-    );
+    await fadeAudio(guillotine, guillotineGain, 0, 1400);
 
     guillotine.pause();
-
     guillotine.currentTime = 0;
 
     resetAudioData();
 
     if (resumeChihiroAfter) {
-
         await startChihiro();
-
     }
 
 }
@@ -940,48 +679,27 @@ export async function stopGuillotine(
 
 export async function stopMusic() {
 
-    console.log(
-        "[Music] Deteniendo toda la música"
-    );
-
     guillotinePlaying = false;
-
     guillotineStarting = false;
-
     guillotine.onended = null;
 
-    await fadeAudio(
-        guillotine,
-        0,
-        500
-    );
-
+    await fadeAudio(guillotine, guillotineGain, 0, 900);
     guillotine.pause();
-
     guillotine.currentTime = 0;
 
     if (currentSong) {
 
-        await fadeAudio(
-            currentSong,
-            0,
-            500
-        );
-
+        await fadeAudio(currentSong, currentSongGain, 0, 900);
         currentSong.pause();
-
         currentSong.currentTime = 0;
-
         currentSong = null;
-
         currentSongSource = null;
+        currentSongGain = null;
 
     }
 
     await pauseChihiro();
-
     chihiro.currentTime = 0;
-
     resetAudioData();
 
 }

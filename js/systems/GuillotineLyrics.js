@@ -18,6 +18,7 @@ const LYRIC_EXIT_MS = 380;
 // Listener de estado/energía del núcleo:
 // "calm" | "intense" | "travis" | "guitar" | "silence" | "reset"
 let onEnergyChangeCallback = null;
+let onFinaleFinishCallback = null;
 let currentMood = "calm";
 
 //--------------------------------------------------
@@ -152,8 +153,8 @@ const timeline = [
     //==================================================
 
     { start: 68.73, end: 71.50, side: "left", text: "Kiss my lips", es: "Besá mis labios" },
-    { start: 72.83, end: 74.85, side: "right", text: "Feel the rhythm of your heart", es: "Sentí el ritmo de tu corazón" },
-    { start: 74.95, end: 76.39, side: "right", text: "and hips", es: "y tus caderas" },
+    { start: 72.83, end: 75.22, side: "right", text: "Feel the rhythm of your heart", es: "Sentí el ritmo de tu corazón" },
+    { start: 74.04, end: 76.39, side: "right", text: "and hips", es: "y tus caderas" },
     { start: 78.62, end: 81.25, side: "left", text: "I will pray", es: "Voy a rezar" },
     { start: 82.49, end: 84.56, side: "right", text: "So the castle that we've built", es: "Para que el castillo que construimos" },
     { start: 84.77, end: 85.73, side: "right", text: "won't cave", es: "no se derrumbe" },
@@ -347,6 +348,7 @@ const timeline = [
 let lyricsLayer = null;
 let activeElements = [];
 let running = false;
+let audioEnded = false;
 let uidCounter = 0;
 
 // Estado del control final (inicia en 3:26.28 y permanece hasta Finalizar)
@@ -405,6 +407,12 @@ export function setGuillotineEnergyListener(callback) {
 
 }
 
+export function setGuillotineFinaleFinishListener(callback) {
+
+    onFinaleFinishCallback = typeof callback === "function" ? callback : null;
+
+}
+
 function emitMood(nextMood) {
 
     if (nextMood === currentMood) {
@@ -429,7 +437,7 @@ function syncMoodState(time) {
 
     lastMoodTime = time;
 
-    if (finaleActive || time >= FINALE_WINDOW.start) {
+    if (finaleActive || audioEnded || time >= FINALE_WINDOW.start) {
 
         emitMood("silence");
         return;
@@ -551,19 +559,25 @@ function triggerPulseAt(clientX, clientY) {
 
 function finishFinaleAndReturn() {
 
-    hideFinaleCard();
+    finaleActive = false;
+    audioEnded = false;
     running = false;
-    clearElements();
+    currentMood = "reset";
+    lastMoodTime = -1;
+
+    document.body.classList.remove("guillotine-focus-active");
+    clearElements(true);
 
     if (lyricsLayer) {
         lyricsLayer.classList.remove("active");
     }
 
-    currentMood = "reset";
-    lastMoodTime = -1;
-
     if (onEnergyChangeCallback) {
         onEnergyChangeCallback("reset");
+    }
+
+    if (onFinaleFinishCallback) {
+        onFinaleFinishCallback();
     }
 
 }
@@ -677,7 +691,7 @@ function renderFinaleBeat(index) {
 
 function stepFinaleBeat(delta, clientX, clientY) {
 
-    if (!running || !finaleActive) {
+    if (!finaleActive) {
         return;
     }
 
@@ -688,7 +702,7 @@ function stepFinaleBeat(delta, clientX, clientY) {
 
 function handleScenePulse(event) {
 
-    if (!running || !finaleActive) {
+    if (!finaleActive) {
         return;
     }
 
@@ -700,24 +714,35 @@ function handleScenePulse(event) {
 
 }
 
+function openFinaleCard() {
+
+    if (finaleActive) {
+        return;
+    }
+
+    finaleActive = true;
+    finaleIndex = 0;
+    ensureFinaleCard();
+    renderFinaleBeat(0);
+    emitMood("silence");
+
+    requestAnimationFrame(() => {
+
+        if (finaleCard && finaleActive) {
+
+            finaleCard.classList.add("show");
+
+        }
+
+    });
+
+}
+
 function updateFinaleWindow(time) {
 
-    if (time >= FINALE_WINDOW.start && !finaleActive) {
+    if ((time >= FINALE_WINDOW.start || audioEnded) && !finaleActive) {
 
-        finaleActive = true;
-        finaleIndex = 0;
-        ensureFinaleCard();
-        renderFinaleBeat(0);
-
-        requestAnimationFrame(() => {
-
-            if (finaleCard && finaleActive) {
-
-                finaleCard.classList.add("show");
-
-            }
-
-        });
+        openFinaleCard();
 
     }
 
@@ -786,11 +811,13 @@ export function createGuillotineLyrics() {
         start() {
 
             running = true;
+            audioEnded = false;
             currentMood = "calm";
             lastMoodTime = -1;
             finaleIndex = 0;
             lastFrameTime = performance.now();
-            clearElements();
+            clearElements(true);
+            document.body.classList.add("guillotine-focus-active");
             lyricsLayer.classList.add("active");
 
             if (onEnergyChangeCallback) {
@@ -801,23 +828,49 @@ export function createGuillotineLyrics() {
 
         },
 
+        // Cuando termina el .mp3, NO cerramos la carta: dejamos la carta fija
+        // y todo detenido/tranquilo hasta que ella presione "Finalizar".
+        onAudioEnded() {
+
+            audioEnded = true;
+            running = false;
+            openFinaleCard();
+
+        },
+
         stop() {
 
-            running = false;
-            currentMood = "reset";
-            lastMoodTime = -1;
-            clearElements();
-            lyricsLayer.classList.remove("active");
-
-            if (onEnergyChangeCallback) {
-
-                onEnergyChangeCallback("reset");
-
-            }
+            finishFinaleAndReturn();
 
         },
 
         update(time) {
+
+            if (finaleActive || audioEnded) {
+
+                // Limpiar cualquier letra normal restante y mantener el silencio pacífico
+                for (let i = activeElements.length - 1; i >= 0; i--) {
+
+                    const entry = activeElements[i];
+
+                    if (!entry.removing) {
+
+                        removeElement(entry);
+
+                    }
+
+                }
+
+                for (const data of vocalStates.keys()) {
+
+                    clearVocal(data);
+
+                }
+
+                emitMood("silence");
+                return;
+
+            }
 
             if (!running) {
                 return;
@@ -1201,10 +1254,13 @@ function removeElement(entry) {
 // LIMPIAR TODO
 //==================================================
 
-function clearElements() {
+function clearElements(forceHideFinale = false) {
 
     clearAllScheduledTimeouts();
-    hideFinaleCard();
+
+    if (forceHideFinale) {
+        hideFinaleCard();
+    }
 
     if (rippleEl && rippleEl.parentNode) {
 

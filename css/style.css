@@ -1924,8 +1924,13 @@ body {
 }
 
 /*=========================================================
-  GUILLOTINE — CAPA, LETRAS Y VOCALIZACIONES
+ GUILLOTINE — CAPA, LETRAS Y VOCALIZACIONES
 =========================================================*/
+
+body.guillotine-focus-active #scene canvas {
+    filter: brightness(0.68) contrast(1.04);
+    transition: filter 0.8s ease;
+}
 
 #guillotine-lyrics-layer {
 
@@ -1965,7 +1970,7 @@ body {
 
     padding: 10px 18px;
 
-    color: rgba(255, 255, 255, 0.95);
+    color: rgba(255, 255, 255, 0.96);
 
     font-family: "Cormorant Garamond", serif;
 
@@ -2062,8 +2067,8 @@ body {
 }
 
 /*--------------------------------------------------
-  VOCALIZACIONES: ENTRADA -> SUBE CON FADE ->
-  BAJA CON FADE Y SE VA -> ENTRA LA SIGUIENTE
+ VOCALIZACIONES: ENTRADA -> SUBE CON FADE ->
+ BAJA CON FADE Y SE VA -> ENTRA LA SIGUIENTE
 --------------------------------------------------*/
 
 .guillotine-vocal-part {
@@ -2128,38 +2133,114 @@ body {
 }
 
 /*--------------------------------------------------
-  RESPONSIVE: PANTALLAS CHICAS, APAGADAS/LANDSCAPE Y GRANDES
+ CELULARES (IPHONE 15 PRO MAX, IPHONE Y ANDROID):
+ CAPSULA MÁGICA PARA QUE SE DISTINGAN DEL NÚCLEO
 --------------------------------------------------*/
 
-@media (max-width: 600px) {
+@media (max-width: 768px) {
+
+    body.guillotine-focus-active #scene canvas {
+        filter: brightness(0.54) blur(1.4px);
+    }
 
     .guillotine-lyric {
 
-        max-width: 44vw;
+        max-width: min(86vw, 390px);
 
-        padding: 8px 10px;
+        padding: 12px 18px;
 
-        font-size: clamp(1.05rem, 4.2vw, 1.55rem);
+        border-radius: 18px;
+
+        background: radial-gradient(
+            circle at top,
+            rgba(38, 18, 66, 0.78),
+            rgba(12, 6, 24, 0.84)
+        );
+
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+
+        border: 1px solid rgba(216, 180, 254, 0.32);
+
+        box-shadow:
+            0 10px 28px rgba(0, 0, 0, 0.55),
+            0 0 22px rgba(185, 135, 255, 0.22);
+
+        font-size: clamp(1.22rem, 4.9vw, 1.55rem);
+
+        line-height: 1.2;
 
     }
 
+    /* En vertical en celular, izquierda va arriba del núcleo y derecha abajo del núcleo */
     .guillotine-lyric.lyrics-left {
 
-        left: 2.5vw;
+        left: 50%;
+        right: auto;
+        top: max(76px, calc(env(safe-area-inset-top) + 58px));
+        transform: translate3d(-50%, 12px, 0) scale(0.96);
+
+    }
+
+    .guillotine-lyric.lyrics-left.show {
+
+        transform: translate3d(-50%, 0, 0) scale(1);
+
+    }
+
+    .guillotine-lyric.lyrics-left.hide {
+
+        transform: translate3d(-50%, -10px, 0) scale(0.96);
 
     }
 
     .guillotine-lyric.lyrics-right {
 
-        right: 2.5vw;
+        left: 50%;
+        right: auto;
+        top: auto;
+        bottom: max(92px, calc(env(safe-area-inset-bottom) + 74px));
+        transform: translate3d(-50%, 12px, 0) scale(0.96);
+
+    }
+
+    .guillotine-lyric.lyrics-right.show {
+
+        transform: translate3d(-50%, 0, 0) scale(1);
+
+    }
+
+    .guillotine-lyric.lyrics-right.hide {
+
+        transform: translate3d(-50%, -10px, 0) scale(0.96);
+
+    }
+
+    .guillotine-lyric.lyrics-bottom {
+
+        bottom: max(26px, calc(env(safe-area-inset-bottom) + 16px));
+        max-width: min(88vw, 400px);
+
+    }
+
+    .guillotine-lyric .lyric-es {
+
+        margin-top: 5px;
+        font-size: clamp(0.82rem, 3.4vw, 0.96rem);
+        color: #E9D5FF;
 
     }
 
     .guillotine-vocal-part {
 
-        bottom: max(20px, env(safe-area-inset-bottom));
-
-        font-size: clamp(1.2rem, 5.5vw, 1.9rem);
+        bottom: max(28px, calc(env(safe-area-inset-bottom) + 18px));
+        padding: 7px 16px;
+        border-radius: 999px;
+        background: rgba(18, 9, 34, 0.72);
+        border: 1px solid rgba(233, 213, 255, 0.28);
+        backdrop-filter: blur(8px);
+        -webkit-backdrop-filter: blur(8px);
+        font-size: clamp(1.25rem, 5.4vw, 1.75rem);
 
     }
 
@@ -2169,17 +2250,15 @@ body {
 
     .guillotine-lyric {
 
-        max-width: 46vw;
-
-        font-size: 0.95rem;
-
-        padding: 6px 8px;
+        max-width: 90vw;
+        font-size: 1.08rem;
+        padding: 10px 14px;
 
     }
 
     .guillotine-vocal-part {
 
-        font-size: 1.1rem;
+        font-size: 1.15rem;
 
     }
 
@@ -2219,7 +2298,7 @@ body {
 }
 
 /*--------------------------------------------------
-  TEXTO BILINGÜE (INGLÉS ARRIBA / ESPAÑOL ABAJO)
+ TEXTO BILINGÜE (INGLÉS ARRIBA / ESPAÑOL ABAJO)
 --------------------------------------------------*/
 
 .guillotine-lyric .lyric-en,
@@ -2257,20 +2336,29 @@ body {
 }
 
 /*--------------------------------------------------
-  CIERRE ESPECIAL DEL SILENCIO (3:26.28 -> 3:36.13)
+ CIERRE ESPECIAL DEL SILENCIO (DESDE 3:26.28 HASTA FINALIZAR)
 --------------------------------------------------*/
 
 .guillotine-finale-card {
 
     position: fixed;
     left: 50%;
-    bottom: clamp(28px, 7vh, 86px);
+    bottom: max(28px, calc(env(safe-area-inset-bottom) + 22px));
     transform: translate3d(-50%, 16px, 0);
-    width: min(680px, calc(100vw - 36px));
-    padding: 18px 24px;
+    width: min(680px, calc(100vw - 32px));
+    padding: 20px 24px;
     border-radius: 22px;
-    background: rgba(16, 8, 28, 0.84);
-    border: 1px solid rgba(216, 180, 254, 0.28);
+    background: linear-gradient(
+        145deg,
+        rgba(24, 12, 42, 0.92),
+        rgba(11, 5, 21, 0.94)
+    );
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid rgba(216, 180, 254, 0.34);
+    box-shadow:
+        0 14px 40px rgba(0, 0, 0, 0.65),
+        0 0 28px rgba(185, 135, 255, 0.2);
     text-align: center;
     opacity: 0;
     pointer-events: auto;
@@ -2346,22 +2434,25 @@ body {
 .finale-menu {
 
     display: flex;
+    flex-wrap: wrap;
     justify-content: center;
     gap: 10px;
-    margin-top: 12px;
+    margin-top: 14px;
 
 }
 
 .finale-btn {
 
-    padding: 6px 14px;
+    min-height: 38px;
+    padding: 8px 15px;
     border-radius: 999px;
     border: 1px solid rgba(216, 180, 254, 0.35);
     background: rgba(255, 255, 255, 0.06);
     color: #F3E8FF;
     font-family: "Poppins", sans-serif;
-    font-size: 0.78rem;
+    font-size: 0.8rem;
     cursor: pointer;
+    touch-action: manipulation;
 
 }
 
@@ -2369,6 +2460,15 @@ body {
 
     background: rgba(168, 85, 247, 0.28);
     border-color: rgba(233, 213, 255, 0.55);
+
+}
+
+.finale-btn-finish {
+
+    background: rgba(236, 72, 153, 0.24);
+    border-color: rgba(249, 168, 212, 0.55);
+    color: #FCE7F3;
+    font-weight: 500;
 
 }
 

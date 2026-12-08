@@ -4,18 +4,23 @@ import { showMessage } from "./MessageSystem.js";
 
 import {
     playSong,
-    playGuillotine
+    playGuillotine,
+    stopGuillotine
 } from "../music.js";
 
 import {
-    startGuillotineLyrics,
-    stopGuillotineLyrics
+    startGuillotineLyrics
 } from "./GuillotineLyricsManager.js";
+
+import {
+    setGuillotineFinaleFinishListener
+} from "./GuillotineLyrics.js";
 
 let folderContainer = null;
 
 let core = null;
 let wordSphere = null;
+let guillotineLyricsRef = null;
 
 let birthdayCard = null;
 
@@ -25,11 +30,28 @@ let birthdayCard = null;
 
 export function setupWordInteractionCore(
     coreObject,
-    wordSphereObject
+    wordSphereObject,
+    guillotineLyricsObject = null
 ) {
 
     core = coreObject;
     wordSphere = wordSphereObject;
+    guillotineLyricsRef = guillotineLyricsObject;
+
+    setGuillotineFinaleFinishListener(() => {
+
+        stopGuillotine(true);
+
+        if (wordSphere && wordSphere.fadeIn) {
+            wordSphere.fadeIn();
+        }
+
+        if (core) {
+            core.stopGuillotine();
+            core.stopMusicVisualizer();
+        }
+
+    });
 
 }
 
@@ -41,57 +63,20 @@ export function interactWithWord(word) {
 
     if (!word) return;
 
-    console.log(
-        "[WordInteraction] Click:",
-        word
-    );
-
-    //--------------------------------------------------
-    // FOLDER
-    //--------------------------------------------------
-
     if (word.type === "folder") {
-
         openFolder(word);
-
         return;
-
     }
-
-    //--------------------------------------------------
-    // MEMORY
-    //--------------------------------------------------
 
     if (word.type === "memory") {
-
-        console.log(
-            "Memory:",
-            word.text
-        );
-
-        showMessage(
-            word.text
-        );
-
+        showMessage(word.text);
         return;
-
     }
-
-    //--------------------------------------------------
-    // SECRET
-    //--------------------------------------------------
 
     if (word.type === "secret") {
-
         handleSecret(word);
-
         return;
-
     }
-
-    //--------------------------------------------------
-    // PALABRA NORMAL
-    //--------------------------------------------------
 
     showNormalWord(word);
 
@@ -104,91 +89,34 @@ export function interactWithWord(word) {
 function playFolderSong(song) {
 
     if (!song?.audio) {
-
-        console.warn(
-            "[Music] Esta canción no tiene audio:",
-            song
-        );
-
         return;
-
     }
 
-    console.log(
-        "[Music] Reproduciendo:",
-        song.text
-    );
-
-    //--------------------------------------------------
-    // LIMPIAR ESTADO MUSICAL ANTERIOR
-    //--------------------------------------------------
-
     if (core) {
-
         core.stopMusicVisualizer();
-
         core.resetMusicColors();
-
-    }
-
-    //--------------------------------------------------
-    // VISUALIZADOR
-    //--------------------------------------------------
-
-    if (core) {
-
         core.startMusicVisualizer();
-
     }
-
-    //--------------------------------------------------
-    // COLORES
-    //--------------------------------------------------
 
     if (
         core &&
         Array.isArray(song.colors) &&
         song.colors.length > 0
     ) {
-
-        core.setMusicColors(
-            song.colors
-        );
-
+        core.setMusicColors(song.colors);
     }
 
-    //--------------------------------------------------
-    // REPRODUCIR
-    //--------------------------------------------------
-
     playSong(
-
         song.audio,
-
         () => {
-
-            console.log(
-                "[Music] Canción terminada:",
-                song.text
-            );
-
             if (core) {
-
                 core.stopMusicVisualizer();
-
                 core.resetMusicColors();
-
             }
-
         }
-
     );
 
 }
-
-//--------------------------------------------------
-// SECRETOS
-//--------------------------------------------------
 
 //--------------------------------------------------
 // CARTA DE CUMPLEAÑOS
@@ -200,211 +128,91 @@ function openBirthdayCard() {
         return;
     }
 
-    //--------------------------------------------------
-    // OVERLAY
-    //--------------------------------------------------
+    const overlay = document.createElement("div");
+    overlay.id = "birthday-card-overlay";
 
-    const overlay =
-        document.createElement("div");
+    const card = document.createElement("div");
+    card.className = "birthday-card";
 
-    overlay.id =
-        "birthday-card-overlay";
+    const date = document.createElement("div");
+    date.className = "birthday-card-date";
+    date.textContent = "24 · 08";
 
+    const title = document.createElement("h2");
+    title.className = "birthday-card-title";
+    title.textContent = "Para vos";
 
-    //--------------------------------------------------
-    // CARTA
-    //--------------------------------------------------
+    const divider = document.createElement("div");
+    divider.className = "birthday-card-divider";
 
-    const card =
-        document.createElement("div");
+    const text = document.createElement("p");
+    text.className = "birthday-card-text";
 
-    card.className =
-        "birthday-card";
+    text.innerHTML =
+        `Hoy quería dejarte algo diferente.<br><br>
+        Entre estrellas, música y todas esas pequeñas
+        cosas que forman este universo, hay una razón
+        por la que todo esto existe: vos.<br><br>
 
+        Espero que este nuevo año de tu vida esté lleno
+        de momentos que te hagan sonreír, personas que
+        te hagan bien y recuerdos que quieras guardar
+        para siempre.<br><br>
 
-    //--------------------------------------------------
-    // FECHA
-    //--------------------------------------------------
+        Han pasado cosas malas durante este tiempo,
+        y que me digas que estabas tan feliz en tu cumpleaños,
+        en tu fiesta —mejor dicho, de cumpleaños—,
+        me encantó muchísimo.<br><br>
 
-    const date =
-        document.createElement("div");
+        Cuando aprietes este recuerdo y leas esto,
+        sonreí bien bonito. Tenés una hermosa sonrisa
+        que espero que nadie, ni yo, pueda apagar.<br><br>
 
-    date.className =
-        "birthday-card-date";
+        El día que se apague esa sonrisa, el mundo explota, eh.
+        Si un día explota, ya sé quién fue. Ojito con eso, cosita.
+        Te quiero mucho.<br><br>
 
-    date.textContent =
-        "24 · 08";
+        No será un <i>“WOW, OMG, QUE REGALO, NIGGA °0°”</i>,
+        pero me maté haciéndolo y, como te dije,
+        esto recibirá actualizaciones.`;
 
+    const signature = document.createElement("div");
+    signature.className = "birthday-card-signature";
+    signature.textContent = "Feliz cumpleaños ♡";
 
-    //--------------------------------------------------
-    // TÍTULO
-    //--------------------------------------------------
-
-    const title =
-        document.createElement("h2");
-
-    title.className =
-        "birthday-card-title";
-
-    title.textContent =
-        "Para vos";
-
-
-    //--------------------------------------------------
-    // SEPARADOR
-    //--------------------------------------------------
-
-    const divider =
-        document.createElement("div");
-
-    divider.className =
-        "birthday-card-divider";
-
-
-    //--------------------------------------------------
-    // TEXTO
-    //--------------------------------------------------
-
-    const text =
-        document.createElement("p");
-
-    text.className =
-        "birthday-card-text";
-
-text.innerHTML =
-    `Hoy quería dejarte algo diferente.<br><br>
-    Entre estrellas, música y todas esas pequeñas
-    cosas que forman este universo, hay una razón
-    por la que todo esto existe: vos.<br><br>
-
-    Espero que este nuevo año de tu vida esté lleno
-    de momentos que te hagan sonreír, personas que
-    te hagan bien y recuerdos que quieras guardar
-    para siempre.<br><br>
-
-    Han pasado cosas malas durante este tiempo,
-    y que me digas que estabas tan feliz en tu cumpleaños,
-    en tu fiesta —mejor dicho, de cumpleaños—,
-    me encantó muchísimo.<br><br>
-
-    Cuando aprietes este recuerdo y leas esto,
-    sonreí bien bonito. Tenés una hermosa sonrisa
-    que espero que nadie, ni yo, pueda apagar.<br><br>
-
-    El día que se apague esa sonrisa, el mundo explota, eh.
-    Si un día explota, ya sé quién fue. Ojito con eso, cosita.
-    Te quiero mucho.<br><br>
-
-    No será un <i>“WOW, OMG, QUE REGALO, NIGGA °0°”</i>,
-    pero me maté haciéndolo y, como te dije,
-    esto recibirá actualizaciones.`;
-
-
-    //--------------------------------------------------
-    // FIRMA
-    //--------------------------------------------------
-
-    const signature =
-        document.createElement("div");
-
-    signature.className =
-        "birthday-card-signature";
-
-    signature.textContent =
-        "Feliz cumpleaños ♡";
-
-
-    //--------------------------------------------------
-    // BOTÓN
-    //--------------------------------------------------
-
-    const close =
-        document.createElement("button");
-
-    close.className =
-        "birthday-card-close";
-
-    close.textContent =
-        "Volver al universo";
-
-
-    //--------------------------------------------------
-    // CERRAR
-    //--------------------------------------------------
+    const close = document.createElement("button");
+    close.className = "birthday-card-close";
+    close.textContent = "Volver al universo";
 
     function closeBirthdayCard() {
 
-        overlay.classList.remove(
-            "visible"
-        );
+        overlay.classList.remove("visible");
 
-        setTimeout(
-            () => {
-
-                overlay.remove();
-
-                birthdayCard = null;
-
-            },
-            600
-        );
+        setTimeout(() => {
+            overlay.remove();
+            birthdayCard = null;
+        }, 600);
 
     }
 
+    close.addEventListener("click", closeBirthdayCard);
 
-    close.addEventListener(
-        "click",
-        closeBirthdayCard
-    );
-
-
-    overlay.addEventListener(
-        "click",
-        event => {
-
-            if (
-                event.target ===
-                overlay
-            ) {
-
-                closeBirthdayCard();
-
-            }
-
+    overlay.addEventListener("click", event => {
+        if (event.target === overlay) {
+            closeBirthdayCard();
         }
-    );
-
-
-    //--------------------------------------------------
-    // ESC
-    //--------------------------------------------------
+    });
 
     document.addEventListener(
         "keydown",
         function birthdayEscape(event) {
-
-            if (
-                event.key !== "Escape"
-            ) {
-
+            if (event.key !== "Escape") {
                 return;
-
             }
-
             closeBirthdayCard();
-
-            document.removeEventListener(
-                "keydown",
-                birthdayEscape
-            );
-
+            document.removeEventListener("keydown", birthdayEscape);
         }
     );
-
-
-    //--------------------------------------------------
-    // ARMAR CARTA
-    //--------------------------------------------------
 
     card.appendChild(date);
     card.appendChild(title);
@@ -414,124 +222,64 @@ text.innerHTML =
     card.appendChild(close);
 
     overlay.appendChild(card);
+    document.body.appendChild(overlay);
 
-    document.body.appendChild(
-        overlay
-    );
+    birthdayCard = overlay;
 
-
-    birthdayCard =
-        overlay;
-
-
-    //--------------------------------------------------
-    // ANIMAR
-    //--------------------------------------------------
-
-    requestAnimationFrame(
-        () => {
-
-            overlay.classList.add(
-                "visible"
-            );
-
-        }
-    );
+    requestAnimationFrame(() => {
+        overlay.classList.add("visible");
+    });
 
 }
 
+//--------------------------------------------------
+// SECRETOS
+//--------------------------------------------------
 
 function handleSecret(word) {
 
     if (!word) return;
 
-    //--------------------------------------------------
-    // CAMBIAR COLOR
-    //--------------------------------------------------
-
-    if (
-        word.action ===
-        "changeCoreColor"
-    ) {
-
-        if (!core) {
-
-            console.warn(
-                "[Secret] Core no conectado."
-            );
-
-            return;
-
+    if (word.action === "changeCoreColor") {
+        if (core) {
+            core.changeColor();
         }
-
-        core.changeColor();
-
         return;
-
     }
 
-    //--------------------------------------------------
-    // GUILLOTINE
-    //--------------------------------------------------
+    if (word.action === "guillotine") {
 
-    if (
-        word.action ===
-        "guillotine"
-    ) {
-
-        console.log(
-            "[Secret] Guillotine"
-        );
+        if (wordSphere && wordSphere.fadeOut) {
+            wordSphere.fadeOut();
+        }
 
         if (core) {
-
             core.startGuillotine();
-
             core.startMusicVisualizer();
-
         }
 
         startGuillotineLyrics();
 
-        playGuillotine(
-
-            () => {
-
-                stopGuillotineLyrics();
-
-                if (core) {
-
-                    core.stopGuillotine();
-
-                    core.stopMusicVisualizer();
-
-                }
-
+        playGuillotine(() => {
+            // Al terminar la pista, NO cerramos la carta:
+            // congelamos en estado final tranquilo hasta que ella toque "Finalizar".
+            if (guillotineLyricsRef && guillotineLyricsRef.onAudioEnded) {
+                guillotineLyricsRef.onAudioEnded();
             }
 
-        );
+            if (core) {
+                core.stopMusicVisualizer();
+                core.setMood("silence");
+            }
+        });
 
         return;
 
     }
 
-    //--------------------------------------------------
-    // 24/08
-    //--------------------------------------------------
-
-    if (
-        word.text ===
-        "24/08"
-    ) {
-
-        console.log(
-            "[Secret] 24/08"
-        );
-
+    if (word.text === "24/08") {
         openBirthdayCard();
-
         return;
-
     }
 
 }
@@ -541,11 +289,7 @@ function handleSecret(word) {
 //--------------------------------------------------
 
 function showNormalWord(word) {
-
-    showMessage(
-        word.text
-    );
-
+    showMessage(word.text);
 }
 
 //--------------------------------------------------
@@ -554,24 +298,9 @@ function showNormalWord(word) {
 
 function openFolder(folder) {
 
-    if (
-        !folder.children ||
-        folder.children.length === 0
-    ) {
-
-        console.warn(
-            "[Folder] No tiene contenido:",
-            folder.text
-        );
-
+    if (!folder.children || folder.children.length === 0) {
         return;
-
     }
-
-    console.log(
-        "[Folder] Abriendo:",
-        folder.text
-    );
 
     createFolderUI(folder);
 
@@ -583,201 +312,61 @@ function openFolder(folder) {
 
 function createFolderUI(folder) {
 
-    //--------------------------------------------------
-    // CERRAR ANTERIOR
-    //--------------------------------------------------
-
     closeFolder();
 
-    //--------------------------------------------------
-    // CONTENEDOR
-    //--------------------------------------------------
+    folderContainer = document.createElement("div");
+    folderContainer.id = "folder-system";
 
-    folderContainer =
-        document.createElement(
-            "div"
-        );
+    const panel = document.createElement("div");
+    panel.className = "folder-panel";
 
-    folderContainer.id =
-        "folder-system";
+    const title = document.createElement("div");
+    title.className = "folder-title";
+    title.textContent = folder.text;
 
-    //--------------------------------------------------
-    // PANEL
-    //--------------------------------------------------
+    panel.appendChild(title);
 
-    const panel =
-        document.createElement(
-            "div"
-        );
+    const list = document.createElement("div");
+    list.className = "folder-list";
 
-    panel.className =
-        "folder-panel";
+    folder.children.forEach(song => {
 
-    //--------------------------------------------------
-    // TÍTULO
-    //--------------------------------------------------
+        const item = document.createElement("button");
+        item.type = "button";
+        item.className = "folder-item";
+        item.textContent = "♪ " + song.text;
 
-    const title =
-        document.createElement(
-            "div"
-        );
-
-    title.className =
-        "folder-title";
-
-    title.textContent =
-        folder.text;
-
-    panel.appendChild(
-        title
-    );
-
-    //--------------------------------------------------
-    // LISTA
-    //--------------------------------------------------
-
-    const list =
-        document.createElement(
-            "div"
-        );
-
-    list.className =
-        "folder-list";
-
-    //--------------------------------------------------
-    // CANCIONES
-    //--------------------------------------------------
-
-    folder.children.forEach(
-        song => {
-
-            const item =
-                document.createElement(
-                    "button"
-                );
-
-            item.type =
-                "button";
-
-            item.className =
-                "folder-item";
-
-            item.textContent =
-                "♪ " +
-                song.text;
-
-            //--------------------------------------------------
-            // COLOR DEL BOTÓN
-            //--------------------------------------------------
-
-            if (
-                Array.isArray(song.colors) &&
-                song.colors.length > 0
-            ) {
-
-                item.style.setProperty(
-                    "--song-color",
-                    song.colors[0]
-                );
-
-                item.style.borderColor =
-                    song.colors[0];
-
-            }
-
-            //--------------------------------------------------
-            // CLICK
-            //--------------------------------------------------
-
-            item.addEventListener(
-                "click",
-                event => {
-
-                    event.preventDefault();
-
-                    event.stopPropagation();
-
-                    console.log(
-                        "[Folder] Canción seleccionada:",
-                        song.text
-                    );
-
-                    playFolderSong(
-                        song
-                    );
-
-                }
-            );
-
-            //--------------------------------------------------
-            // AGREGAR
-            //--------------------------------------------------
-
-            list.appendChild(
-                item
-            );
-
+        if (Array.isArray(song.colors) && song.colors.length > 0) {
+            item.style.setProperty("--song-color", song.colors[0]);
+            item.style.borderColor = song.colors[0];
         }
-    );
 
-    panel.appendChild(
-        list
-    );
-
-    //--------------------------------------------------
-    // BOTÓN CERRAR
-    //--------------------------------------------------
-
-    const closeButton =
-        document.createElement(
-            "button"
-        );
-
-    closeButton.type =
-        "button";
-
-    closeButton.className =
-        "folder-close";
-
-    closeButton.textContent =
-        "Cerrar";
-
-    closeButton.addEventListener(
-        "click",
-        event => {
-
+        item.addEventListener("click", event => {
             event.preventDefault();
-
             event.stopPropagation();
+            playFolderSong(song);
+        });
 
-            closeFolder();
+        list.appendChild(item);
 
-        }
-    );
+    });
 
-    panel.appendChild(
-        closeButton
-    );
+    panel.appendChild(list);
 
-    //--------------------------------------------------
-    // AGREGAR PANEL
-    //--------------------------------------------------
+    const closeButton = document.createElement("button");
+    closeButton.type = "button";
+    closeButton.className = "folder-close";
+    closeButton.textContent = "Cerrar";
 
-    folderContainer.appendChild(
-        panel
-    );
+    closeButton.addEventListener("click", event => {
+        event.preventDefault();
+        event.stopPropagation();
+        closeFolder();
+    });
 
-    document.body.appendChild(
-        folderContainer
-    );
-
-    //--------------------------------------------------
-    // DEBUG
-    //--------------------------------------------------
-
-    console.log(
-        "[Folder] UI creada correctamente."
-    );
+    panel.appendChild(closeButton);
+    folderContainer.appendChild(panel);
+    document.body.appendChild(folderContainer);
 
 }
 
@@ -788,17 +377,10 @@ function createFolderUI(folder) {
 export function closeFolder() {
 
     if (!folderContainer) {
-
         return;
-
     }
 
     folderContainer.remove();
-
     folderContainer = null;
-
-    console.log(
-        "[Folder] Cerrado."
-    );
 
 }

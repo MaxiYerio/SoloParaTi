@@ -153,11 +153,6 @@ export function initScene() {
         core.object
     );
 
-    setupWordInteractionCore(
-        core,
-        wordSphere
-    );
-
     focusWord =
         createFocusWord();
 
@@ -171,6 +166,12 @@ export function initScene() {
         );
 
     setupGuillotineLyrics(
+        guillotineLyrics
+    );
+
+    setupWordInteractionCore(
+        core,
+        wordSphere,
         guillotineLyrics
     );
 
