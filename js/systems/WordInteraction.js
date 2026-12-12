@@ -23,6 +23,13 @@ let wordSphere = null;
 let guillotineLyricsRef = null;
 
 let birthdayCard = null;
+let rotatePromptOverlay = null;
+let rotatePromptTimer = null;
+let rotatePromptInterval = null;
+let rotateOrientationHandler = null;
+let guillotineLaunchInProgress = false;
+
+const ROTATE_WAIT_SECONDS = 30;
 
 //--------------------------------------------------
 // CONFIGURAR NÚCLEO Y WORD SPHERE
@@ -233,6 +240,187 @@ function openBirthdayCard() {
 }
 
 //--------------------------------------------------
+// DETECTAR CELULAR VERTICAL Y ESPERA PARA GIRAR
+//--------------------------------------------------
+
+function isPortraitMobileViewport() {
+    const width = window.innerWidth || document.documentElement.clientWidth || 0;
+    const height = window.innerHeight || document.documentElement.clientHeight || 0;
+    const isSmallScreen = Math.min(width, height) <= 768;
+    const isPortrait = height > width * 1.05;
+    return isSmallScreen && isPortrait;
+}
+
+function cleanupRotatePrompt() {
+
+    if (rotatePromptTimer) {
+        clearTimeout(rotatePromptTimer);
+        rotatePromptTimer = null;
+    }
+
+    if (rotatePromptInterval) {
+        clearInterval(rotatePromptInterval);
+        rotatePromptInterval = null;
+    }
+
+    if (rotateOrientationHandler) {
+        window.removeEventListener("resize", rotateOrientationHandler);
+        window.removeEventListener("orientationchange", rotateOrientationHandler);
+        if (window.visualViewport) {
+            window.visualViewport.removeEventListener("resize", rotateOrientationHandler);
+        }
+        rotateOrientationHandler = null;
+    }
+
+    if (rotatePromptOverlay) {
+        const ref = rotatePromptOverlay;
+        rotatePromptOverlay = null;
+        ref.classList.remove("show");
+        setTimeout(() => {
+            if (ref.parentNode) {
+                ref.parentNode.removeChild(ref);
+            }
+        }, 300);
+    }
+
+}
+
+function beginGuillotineExperience() {
+
+    if (guillotineLaunchInProgress) {
+        return;
+    }
+
+    guillotineLaunchInProgress = true;
+    cleanupRotatePrompt();
+
+    if (wordSphere && wordSphere.fadeOut) {
+        wordSphere.fadeOut();
+    }
+
+    if (core) {
+        core.startGuillotine();
+        core.startMusicVisualizer();
+    }
+
+    startGuillotineLyrics();
+
+    playGuillotine(() => {
+        guillotineLaunchInProgress = false;
+
+        if (guillotineLyricsRef && guillotineLyricsRef.onAudioEnded) {
+            guillotineLyricsRef.onAudioEnded();
+        }
+
+        if (core) {
+            core.stopMusicVisualizer();
+            core.setMood("silence");
+        }
+    });
+
+}
+
+function promptRotateOrStartGuillotine() {
+
+    if (!isPortraitMobileViewport()) {
+        beginGuillotineExperience();
+        return;
+    }
+
+    if (rotatePromptOverlay || guillotineLaunchInProgress) {
+        return;
+    }
+
+    let remainingSeconds = ROTATE_WAIT_SECONDS;
+
+    const overlay = document.createElement("div");
+    overlay.id = "guillotine-rotate-prompt";
+    overlay.className = "guillotine-rotate-prompt";
+
+    const card = document.createElement("div");
+    card.className = "rotate-prompt-card";
+
+    const phoneIcon = document.createElement("div");
+    phoneIcon.className = "rotate-phone-icon";
+    phoneIcon.innerHTML = `<span class="rotate-phone-frame"></span><span class="rotate-arrows">↻</span>`;
+
+    const title = document.createElement("h3");
+    title.className = "rotate-prompt-title";
+    title.textContent = "Girá el celular";
+
+    const subtitle = document.createElement("p");
+    subtitle.className = "rotate-prompt-text";
+    subtitle.textContent = "Ponelo en horizontal para ver la escena completa. La música arrancará cuando lo gires.";
+
+    const countdownEl = document.createElement("div");
+    countdownEl.className = "rotate-prompt-countdown";
+    countdownEl.textContent = `Si seguís en vertical, empieza en ${remainingSeconds}s`;
+
+    const startNowBtn = document.createElement("button");
+    startNowBtn.type = "button";
+    startNowBtn.className = "rotate-prompt-btn";
+    startNowBtn.textContent = "Empezar en vertical";
+    startNowBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        beginGuillotineExperience();
+    });
+
+    card.appendChild(phoneIcon);
+    card.appendChild(title);
+    card.appendChild(subtitle);
+    card.appendChild(countdownEl);
+    card.appendChild(startNowBtn);
+    overlay.appendChild(card);
+
+    const sceneEl = document.getElementById("scene");
+    (sceneEl || document.body).appendChild(overlay);
+    rotatePromptOverlay = overlay;
+
+    requestAnimationFrame(() => {
+        if (rotatePromptOverlay) {
+            rotatePromptOverlay.classList.add("show");
+        }
+    });
+
+    const checkOrientation = () => {
+        if (!rotatePromptOverlay) {
+            return;
+        }
+        if (!isPortraitMobileViewport()) {
+            beginGuillotineExperience();
+        }
+    };
+
+    rotateOrientationHandler = () => {
+        checkOrientation();
+        setTimeout(checkOrientation, 120);
+    };
+
+    window.addEventListener("resize", rotateOrientationHandler, { passive: true });
+    window.addEventListener("orientationchange", rotateOrientationHandler, { passive: true });
+    if (window.visualViewport) {
+        window.visualViewport.addEventListener("resize", rotateOrientationHandler, { passive: true });
+    }
+
+    rotatePromptInterval = setInterval(() => {
+        remainingSeconds -= 1;
+        if (!rotatePromptOverlay) {
+            return;
+        }
+        if (remainingSeconds <= 0) {
+            countdownEl.textContent = "Iniciando en vertical...";
+        } else {
+            countdownEl.textContent = `Si seguís en vertical, empieza en ${remainingSeconds}s`;
+        }
+    }, 1000);
+
+    rotatePromptTimer = setTimeout(() => {
+        beginGuillotineExperience();
+    }, ROTATE_WAIT_SECONDS * 1000);
+
+}
+
+//--------------------------------------------------
 // SECRETOS
 //--------------------------------------------------
 
@@ -249,30 +437,7 @@ function handleSecret(word) {
 
     if (word.action === "guillotine") {
 
-        if (wordSphere && wordSphere.fadeOut) {
-            wordSphere.fadeOut();
-        }
-
-        if (core) {
-            core.startGuillotine();
-            core.startMusicVisualizer();
-        }
-
-        startGuillotineLyrics();
-
-        playGuillotine(() => {
-            // Al terminar la pista, NO cerramos la carta:
-            // congelamos en estado final tranquilo hasta que ella toque "Finalizar".
-            if (guillotineLyricsRef && guillotineLyricsRef.onAudioEnded) {
-                guillotineLyricsRef.onAudioEnded();
-            }
-
-            if (core) {
-                core.stopMusicVisualizer();
-                core.setMood("silence");
-            }
-        });
-
+        promptRotateOrStartGuillotine();
         return;
 
     }
