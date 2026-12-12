@@ -1,4 +1,4 @@
-//js\systems\HoverManager.js
+// js/systems/HoverManager.js
 
 import * as THREE from "https://unpkg.com/three@0.179.1/build/three.module.js";
 
@@ -11,95 +11,78 @@ let previous = null;
 
 export function setupHover(renderer, camera, scene) {
 
-    renderer.domElement.addEventListener(
+  renderer.domElement.addEventListener(
+    "pointermove",
+    event => {
 
-        "pointermove",
+      const rect = renderer.domElement.getBoundingClientRect();
+      const width = Math.max(rect.width || window.innerWidth || 1, 1);
+      const height = Math.max(rect.height || window.innerHeight || 1, 1);
 
-        event => {
+      mouse.x =
+        ((event.clientX - rect.left) / width) * 2 - 1;
 
-            mouse.x =
+      mouse.y =
+        -((event.clientY - rect.top) / height) * 2 + 1;
 
-                (event.clientX / window.innerWidth) * 2 - 1;
+      raycaster.setFromCamera(
+        mouse,
+        camera
+      );
 
-            mouse.y =
+      const intersects = raycaster.intersectObjects(
+        scene.children,
+        true
+      );
 
-                -(event.clientY / window.innerHeight) * 2 + 1;
+      if (previous) {
 
-            raycaster.setFromCamera(
+        previous.scale.set(
+          previous.userData.baseScale.x,
+          previous.userData.baseScale.y,
+          1
+        );
 
-                mouse,
+        previous.material.color.set(
+          previous.userData.baseColor
+        );
 
-                camera
+      }
 
-            );
+      if (intersects.length) {
 
-            const intersects = raycaster.intersectObjects(
+        hovered = intersects[0].object;
 
-                scene.children,
+        if (hovered.userData.baseScale) {
 
-                true
+          hovered.scale.set(
+            hovered.userData.baseScale.x * 1.15,
+            hovered.userData.baseScale.y * 1.15,
+            1
+          );
 
-            );
+          hovered.material.color.set("#FFFFFF");
 
-            if (previous) {
-
-                previous.scale.set(
-
-                    previous.userData.baseScale.x,
-
-                    previous.userData.baseScale.y,
-
-                    1
-
-                );
-
-                previous.material.color.set(
-
-                    previous.userData.baseColor
-
-                );
-
-            }
-
-            if (intersects.length) {
-
-                hovered = intersects[0].object;
-
-                if (hovered.userData.baseScale) {
-
-                    hovered.scale.set(
-
-                        hovered.userData.baseScale.x * 1.15,
-
-                        hovered.userData.baseScale.y * 1.15,
-
-                        1
-
-                    );
-
-                    hovered.material.color.set("#FFFFFF");
-
-                    previous = hovered;
-
-                }
-
-            }
-            else {
-
-                hovered = null;
-
-                previous = null;
-
-            }
+          previous = hovered;
 
         }
 
-    );
+      }
+      else {
+
+        hovered = null;
+
+        previous = null;
+
+      }
+
+    }
+  );
 
 }
 
 export function getHoveredObject() {
 
-    return hovered;
+  return hovered;
 
 }

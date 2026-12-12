@@ -78,33 +78,63 @@ let ambientLight;
 let pointLight;
 let hemisphereLight;
 
+let lastWidth = 0;
+let lastHeight = 0;
+let resizeRafId = null;
+
+function getViewportSize() {
+  const sceneEl = document.getElementById("scene");
+  const rect = sceneEl ? sceneEl.getBoundingClientRect() : null;
+
+  const width = Math.max(
+    Math.round((rect && rect.width) || window.innerWidth || document.documentElement.clientWidth || 1),
+    1
+  );
+
+  const height = Math.max(
+    Math.round((rect && rect.height) || window.innerHeight || document.documentElement.clientHeight || 1),
+    1
+  );
+
+  return { width, height };
+}
+
 function computeResponsiveCameraZ(width, height) {
   const safeWidth = Math.max(width || 1, 1);
   const safeHeight = Math.max(height || 1, 1);
   const aspect = safeWidth / safeHeight;
 
-  // En pantallas muy angostas (verticales), alejamos un poco para que no se aplaste.
-  // En pantallas apaisadas / anchas, ajustamos la distancia para mantener buen encuadre.
-  if (aspect < 0.65) {
-    return 14.5;
-  }
-  if (aspect < 1) {
-    return THREE.MathUtils.lerp(14.5, 12.2, (aspect - 0.65) / 0.35);
-  }
-  if (safeWidth <= 900 && aspect >= 1.35) {
-    return 11.4;
-  }
-  if (aspect > 1.85) {
-    return THREE.MathUtils.lerp(12.0, 13.4, Math.min((aspect - 1.85) / 0.9, 1));
-  }
-  return 12.0;
+  // FOV vertical de 60 grados -> tan(30°)
+  const vFovRad = THREE.MathUtils.degToRad(60);
+  const tanHalfVFov = Math.tan(vFovRad * 0.5);
+
+  // Radio efectivo de la esfera de palabras + margen visual
+  const sphereRadius = safeWidth <= 600 ? 3.85 : 4.35;
+
+  // Distancia mínima para que quepa verticalmente y horizontalmente sin cortarse ni aplastarse
+  const fitHeightZ = (sphereRadius * 1.38) / tanHalfVFov;
+  const fitWidthZ = (sphereRadius * 1.24) / (tanHalfVFov * aspect);
+
+  const computedZ = Math.max(11.2, fitHeightZ, fitWidthZ);
+
+  return THREE.MathUtils.clamp(computedZ, 11.2, 18.0);
 }
 
-function applyResponsiveViewport(updateCameraDistance = false) {
+function applyResponsiveViewport(updateCameraDistance = true, force = false) {
   if (!camera || !renderer) return;
 
-  const width = Math.max(window.innerWidth || document.documentElement.clientWidth || 1, 1);
-  const height = Math.max(window.innerHeight || document.documentElement.clientHeight || 1, 1);
+  const { width, height } = getViewportSize();
+
+  if (
+    !force &&
+    width === lastWidth &&
+    height === lastHeight
+  ) {
+    return;
+  }
+
+  lastWidth = width;
+  lastHeight = height;
 
   const pixelRatio = Math.min(window.devicePixelRatio || 1, 1.5);
   renderer.setPixelRatio(pixelRatio);
@@ -112,14 +142,29 @@ function applyResponsiveViewport(updateCameraDistance = false) {
   camera.aspect = width / height;
   camera.updateProjectionMatrix();
 
-  renderer.setSize(width, height, false);
+  renderer.setSize(width, height, true);
+  renderer.domElement.style.position = "fixed";
+  renderer.domElement.style.inset = "0";
+  renderer.domElement.style.width = "100%";
+  renderer.domElement.style.height = "100%";
 
   const responsiveZ = computeResponsiveCameraZ(width, height);
   if (typeof setBaseCameraZ === "function") {
     setBaseCameraZ(responsiveZ, updateCameraDistance);
-  } else if (updateCameraDistance) {
+  }
+  if (updateCameraDistance) {
     camera.position.z = responsiveZ;
   }
+}
+
+function scheduleRealtimeResize(force = false) {
+  if (resizeRafId !== null) {
+    cancelAnimationFrame(resizeRafId);
+  }
+  resizeRafId = requestAnimationFrame(() => {
+    resizeRafId = null;
+    applyResponsiveViewport(true, force);
+  });
 }
 
 //--------------------------------------------------
@@ -239,8 +284,7 @@ export function initScene() {
 
   });
 
-  const initialWidth = Math.max(window.innerWidth || 1, 1);
-  const initialHeight = Math.max(window.innerHeight || 1, 1);
+  const { width: initialWidth, height: initialHeight } = getViewportSize();
   const initialZ = computeResponsiveCameraZ(initialWidth, initialHeight);
 
   camera =
@@ -262,7 +306,8 @@ export function initScene() {
 
   renderer.setSize(
     initialWidth,
-    initialHeight
+    initialHeight,
+    true
   );
 
   const pixelRatio =
@@ -275,11 +320,10 @@ export function initScene() {
     pixelRatio
   );
 
-  document
-    .getElementById("scene")
-    .appendChild(
-      renderer.domElement
-    );
+  const sceneContainer = document.getElementById("scene");
+  sceneContainer.appendChild(
+    renderer.domElement
+  );
 
   setupInteraction(
     wordSphere.object
@@ -315,7 +359,14 @@ export function initScene() {
     focusWord
   });
 
-  applyResponsiveViewport(true);
+  applyResponsiveViewport(true, true);
+
+  if (typeof ResizeObserver !== "undefined" && sceneContainer) {
+    const observer = new ResizeObserver(() => {
+      scheduleRealtimeResize(true);
+    });
+    observer.observe(sceneContainer);
+  }
 
   animate();
 
@@ -330,6 +381,12 @@ function animate() {
   requestAnimationFrame(
     animate
   );
+
+  // Sincronización continua en tiempo real si cambió el viewport o rotación
+  const { width, height } = getViewportSize();
+  if (width !== lastWidth || height !== lastHeight) {
+    applyResponsiveViewport(true, true);
+  }
 
   updateUniverseFocus();
   updateCameraFocus();
@@ -358,31 +415,29 @@ function animate() {
 }
 
 //--------------------------------------------------
-// RESIZE Y ORIENTACIÓN
+// RESIZE Y ORIENTACIÓN EN TIEMPO REAL
 //--------------------------------------------------
-
-function resizeScene() {
-  applyResponsiveViewport(true);
-}
 
 window.addEventListener(
   "resize",
-  resizeScene
+  () => scheduleRealtimeResize(true),
+  { passive: true }
 );
 
 window.addEventListener(
   "orientationchange",
   () => {
-    setTimeout(
-      () => applyResponsiveViewport(true),
-      120
-    );
-  }
+    scheduleRealtimeResize(true);
+    setTimeout(() => scheduleRealtimeResize(true), 80);
+    setTimeout(() => scheduleRealtimeResize(true), 250);
+  },
+  { passive: true }
 );
 
 if (window.visualViewport) {
   window.visualViewport.addEventListener(
     "resize",
-    () => applyResponsiveViewport(true)
+    () => scheduleRealtimeResize(true),
+    { passive: true }
   );
 }

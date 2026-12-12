@@ -1,37 +1,37 @@
 // js/systems/ClickManager.js
 
 import * as THREE from
-    "https://unpkg.com/three@0.179.1/build/three.module.js";
+  "https://unpkg.com/three@0.179.1/build/three.module.js";
 
 import {
-    showMessage,
-    hideMessage
+  showMessage,
+  hideMessage
 } from "./MessageSystem.js";
 
 import {
-    wasDragging
+  wasDragging
 } from "./InteractionManager.js";
 
 import {
-    interactWithWord
+  interactWithWord
 } from "./WordInteraction.js";
 
 import {
-    playSequence,
-    beginUniverseFocus,
-    endUniverseFocus,
-    isUniverseBusy
+  playSequence,
+  beginUniverseFocus,
+  endUniverseFocus,
+  isUniverseBusy
 } from "./UniverseFocus.js";
 
 import {
-    enterCameraFocus,
-    exitCameraFocus,
-    lockCameraZoom,
-    unlockCameraZoom
+  enterCameraFocus,
+  exitCameraFocus,
+  lockCameraZoom,
+  unlockCameraZoom
 } from "./CameraController.js";
 
 import {
-    startChihiro
+  startChihiro
 } from "../music.js";
 
 const raycaster = new THREE.Raycaster();
@@ -57,21 +57,21 @@ const MESSAGE_DURATION = 1800;
 //----------------------------------
 
 export function setupClick(
-    rendererInstance,
-    cameraInstance,
-    sceneInstance
+  rendererInstance,
+  cameraInstance,
+  sceneInstance
 ) {
 
-    renderer = rendererInstance;
+  renderer = rendererInstance;
 
-    camera = cameraInstance;
+  camera = cameraInstance;
 
-    scene = sceneInstance;
+  scene = sceneInstance;
 
-    renderer.domElement.addEventListener(
-        "click",
-        handleClick
-    );
+  renderer.domElement.addEventListener(
+    "click",
+    handleClick
+  );
 
 }
 
@@ -81,163 +81,133 @@ export function setupClick(
 
 async function handleClick(event) {
 
+  if (wasDragging()) {
 
-    if (wasDragging()) {
+    return;
 
-        return;
+  }
 
-    }
+  //----------------------------------
+  // Si el universo está ocupado
+  //----------------------------------
 
-    //----------------------------------
-    // Si el universo está ocupado
-    //----------------------------------
+  if (isUniverseBusy()) return;
 
-    if (isUniverseBusy()) return;
+  //----------------------------------
+  // Iniciar Chihiro
+  //----------------------------------
 
-    //----------------------------------
-    // Iniciar Chihiro
-    //----------------------------------
+  startChihiro();
 
-    startChihiro();
+  //----------------------------------
+  // POSICIÓN DEL MOUSE / TOQUE REAL
+  //----------------------------------
 
-    //----------------------------------
-    // POSICIÓN DEL MOUSE
-    //----------------------------------
+  const rect = renderer.domElement.getBoundingClientRect();
+  const width = Math.max(rect.width || window.innerWidth || 1, 1);
+  const height = Math.max(rect.height || window.innerHeight || 1, 1);
 
-    mouse.x =
-        (event.clientX / window.innerWidth) * 2 - 1;
+  mouse.x =
+    ((event.clientX - rect.left) / width) * 2 - 1;
 
-    mouse.y =
-        -(event.clientY / window.innerHeight) * 2 + 1;
+  mouse.y =
+    -((event.clientY - rect.top) / height) * 2 + 1;
 
-    //----------------------------------
-    // RAYCAST
-    //----------------------------------
+  //----------------------------------
+  // RAYCAST
+  //----------------------------------
 
-    raycaster.setFromCamera(
-        mouse,
-        camera
+  raycaster.setFromCamera(
+    mouse,
+    camera
+  );
+
+  //----------------------------------
+  // BUSCAR OBJETO
+  //----------------------------------
+
+  const intersects =
+    raycaster.intersectObjects(
+      scene.children,
+      true
     );
 
-    //----------------------------------
-    // BUSCAR OBJETO
-    //----------------------------------
+  if (!intersects.length) return;
 
-    const intersects =
-        raycaster.intersectObjects(
-            scene.children,
-            true
-        );
+  //----------------------------------
+  // OBJETO CLICKEADO
+  //----------------------------------
 
-    if (!intersects.length) return;
+  const object =
+    intersects[0].object;
 
-    //----------------------------------
-    // OBJETO CLICKEADO
-    //----------------------------------
+  const data =
+    object.userData.data;
 
-    const object =
-        intersects[0].object;
+  if (!data) return;
 
-    const data =
-        object.userData.data;
+  console.log("CLICK:", data);
 
-    if (!data) return;
+  //----------------------------------
+  // BLOQUEAR CÁMARA
+  //----------------------------------
 
-    console.log("CLICK:", data);
+  lockCameraZoom();
 
-    //----------------------------------
-    // BLOQUEAR CÁMARA
-    //----------------------------------
+  beginUniverseFocus();
 
-    lockCameraZoom();
+  enterCameraFocus();
 
-    beginUniverseFocus();
+  //----------------------------------
+  // PEQUEÑA PAUSA
+  //----------------------------------
 
-    enterCameraFocus();
+  await wait(500);
 
-    //----------------------------------
-    // PEQUEÑA PAUSA
-    //----------------------------------
+  //----------------------------------
+  // MEMORY
+  //----------------------------------
 
-    await wait(500);
+  if (data.type === "memory") {
 
-    //----------------------------------
-    // MEMORY
-    //----------------------------------
-
-    if (data.type === "memory") {
-
-        await playSequence(
-            data.sequence,
-            true
-        );
-
-        exitCameraFocus();
-
-        unlockCameraZoom();
-
-        endUniverseFocus();
-
-        return;
-
-    }
-
-    //----------------------------------
-    // FOLDER
-    //----------------------------------
-
-    //----------------------------------
-    // FOLDER
-    //----------------------------------
-
-    if (data.type === "folder") {
-
-        // El menú de canciones NO debe dejar
-        // el universo bloqueado/enfocado.
-
-        interactWithWord(data);
-
-        exitCameraFocus();
-        unlockCameraZoom();
-        endUniverseFocus();
-
-        return;
-
-    }
-
-    //----------------------------------
-    // SECRET
-    //----------------------------------
-
-    if (data.type === "secret") {
-
-        interactWithWord(data);
-
-        await wait(300);
-
-        exitCameraFocus();
-
-        unlockCameraZoom();
-
-        endUniverseFocus();
-
-        return;
-
-    }
-
-    //----------------------------------
-    // PALABRA NORMAL
-    //----------------------------------
-
-    showMessage(
-        data.text
+    await playSequence(
+      data.sequence,
+      true
     );
 
-    await wait(
-        MESSAGE_DURATION
-    );
+    exitCameraFocus();
 
-    hideMessage();
+    unlockCameraZoom();
+
+    endUniverseFocus();
+
+    return;
+
+  }
+
+  //----------------------------------
+  // FOLDER
+  //----------------------------------
+
+  if (data.type === "folder") {
+
+    interactWithWord(data);
+
+    exitCameraFocus();
+    unlockCameraZoom();
+    endUniverseFocus();
+
+    return;
+
+  }
+
+  //----------------------------------
+  // SECRET
+  //----------------------------------
+
+  if (data.type === "secret") {
+
+    interactWithWord(data);
 
     await wait(300);
 
@@ -247,6 +217,32 @@ async function handleClick(event) {
 
     endUniverseFocus();
 
+    return;
+
+  }
+
+  //----------------------------------
+  // PALABRA NORMAL
+  //----------------------------------
+
+  showMessage(
+    data.text
+  );
+
+  await wait(
+    MESSAGE_DURATION
+  );
+
+  hideMessage();
+
+  await wait(300);
+
+  exitCameraFocus();
+
+  unlockCameraZoom();
+
+  endUniverseFocus();
+
 }
 
 //----------------------------------
@@ -255,15 +251,15 @@ async function handleClick(event) {
 
 function wait(ms) {
 
-    return new Promise(
-        resolve => {
+  return new Promise(
+    resolve => {
 
-            setTimeout(
-                resolve,
-                ms
-            );
+      setTimeout(
+        resolve,
+        ms
+      );
 
-        }
-    );
+    }
+  );
 
 }
