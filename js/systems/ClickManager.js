@@ -53,6 +53,36 @@ let renderer;
 const MESSAGE_DURATION = 1800;
 
 //----------------------------------
+// DESTELLO INMEDIATO AL TOCAR / CLICKEAR
+//----------------------------------
+
+function spawnTapRipple(x, y, type = "normal") {
+
+  const ripple = document.createElement("span");
+  ripple.className = "memory-tap-ripple";
+
+  if (type === "memory") {
+    ripple.classList.add("is-memory");
+  } else if (type === "secret" || type === "folder") {
+    ripple.classList.add("is-special");
+  }
+
+  ripple.style.left = `${x}px`;
+  ripple.style.top = `${y}px`;
+
+  document.body.appendChild(ripple);
+
+  requestAnimationFrame(() => {
+    ripple.classList.add("animate");
+  });
+
+  setTimeout(() => {
+    ripple.remove();
+  }, 620);
+
+}
+
+//----------------------------------
 // SETUP
 //----------------------------------
 
@@ -148,6 +178,12 @@ async function handleClick(event) {
 
   console.log("CLICK:", data);
 
+  spawnTapRipple(
+    event.clientX,
+    event.clientY,
+    data.type
+  );
+
   //----------------------------------
   // BLOQUEAR CÁMARA
   //----------------------------------
@@ -162,7 +198,7 @@ async function handleClick(event) {
   // PEQUEÑA PAUSA
   //----------------------------------
 
-  await wait(500);
+  await wait(420);
 
   //----------------------------------
   // MEMORY
@@ -226,7 +262,8 @@ async function handleClick(event) {
   //----------------------------------
 
   showMessage(
-    data.text
+    data.text,
+    { isMemory: false }
   );
 
   await wait(

@@ -1,74 +1,79 @@
-//js\systems\MessageSystem.js
+// js/systems/MessageSystem.js
+
 import {
-
-    beginUniverseFocus,
-    endUniverseFocus
-
+  beginUniverseFocus,
+  endUniverseFocus
 } from "./UniverseFocus.js";
 
 let container;
 
 export function initMessageSystem() {
 
-    container = document.createElement("div");
+  container = document.createElement("div");
 
-    container.id = "message-system";
+  container.id = "message-system";
 
-    document.body.appendChild(container);
+  document.body.appendChild(container);
 
 }
 
-export function showMessage(text) {
+export function showMessage(text, options = {}) {
 
-    if (!container) return;
+  if (!container) return;
 
-    container.innerHTML = text;
+  const { isMemory = false } = options;
 
-    // Detectar mensajes largos
-    if (text.length > 35) {
+  container.innerHTML = text;
 
-        container.classList.add("long-message");
+  container.classList.toggle("is-memory", Boolean(isMemory));
 
-    } else {
+  // Detectar mensajes largos
+  if (String(text).length > 35) {
 
-        container.classList.remove("long-message");
+    container.classList.add("long-message");
 
-    }
+  } else {
 
-    container.classList.add("show");
+    container.classList.remove("long-message");
+
+  }
+
+  container.classList.add("show");
 
 }
 
 export async function showSequence(sequence) {
 
-    beginUniverseFocus();
+  beginUniverseFocus();
 
-    for (const text of sequence) {
+  for (const text of sequence) {
 
-        showMessage(text);
+    showMessage(text, { isMemory: true });
 
-        await wait(1800);
+    await wait(1800);
 
-    }
+  }
 
-    hideMessage();
+  hideMessage();
 
-    endUniverseFocus();
+  endUniverseFocus();
 
 }
 
 export function wait(ms) {
 
-    return new Promise(resolve => {
+  return new Promise(resolve => {
 
-        setTimeout(resolve, ms);
+    setTimeout(resolve, ms);
 
-    });
+  });
 
 }
 
 export function hideMessage() {
 
-    container.classList.remove("show");
+  if (!container) return;
+
+  container.classList.remove("show");
 
 }

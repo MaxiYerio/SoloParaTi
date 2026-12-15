@@ -1997,3 +1997,73 @@ body.guillotine-focus-active #scene canvas {
     padding-bottom: max(14px, env(safe-area-inset-bottom));
   }
 }
+
+/*=========================================================
+  MEJORAS EN RECUERDOS Y DESTELLO AL TOCAR
+=========================================================*/
+
+.memory-tap-ripple {
+  position: fixed;
+  width: 24px;
+  height: 24px;
+  margin-left: -12px;
+  margin-top: -12px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(233, 213, 255, 0.9);
+  background: radial-gradient(
+    circle,
+    rgba(185, 135, 255, 0.42),
+    rgba(168, 85, 247, 0.08) 65%,
+    transparent 100%
+  );
+  box-shadow:
+    0 0 18px rgba(185, 135, 255, 0.75),
+    inset 0 0 10px rgba(233, 213, 255, 0.4);
+  pointer-events: none;
+  opacity: 0.95;
+  transform: scale(0.35);
+  transition:
+    transform 0.58s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.58s ease-out;
+  z-index: 998;
+}
+
+.memory-tap-ripple.is-memory {
+  border-color: rgba(243, 232, 255, 0.96);
+  box-shadow:
+    0 0 24px rgba(192, 132, 252, 0.85),
+    inset 0 0 12px rgba(255, 255, 255, 0.45);
+}
+
+.memory-tap-ripple.is-special {
+  border-color: rgba(185, 135, 255, 0.95);
+  box-shadow:
+    0 0 26px rgba(124, 58, 237, 0.9),
+    inset 0 0 12px rgba(233, 213, 255, 0.45);
+}
+
+.memory-tap-ripple.animate {
+  transform: scale(2.8);
+  opacity: 0;
+}
+
+#message-system.is-memory {
+  background:
+    radial-gradient(circle at top center, rgba(192, 132, 252, 0.20), transparent 65%),
+    linear-gradient(
+      150deg,
+      rgba(36, 17, 62, 0.68),
+      rgba(12, 6, 24, 0.80)
+    );
+  border-color: rgba(216, 180, 254, 0.38);
+  box-shadow:
+    0 18px 54px rgba(0, 0, 0, 0.56),
+    0 0 42px rgba(192, 132, 252, 0.22),
+    inset 0 1px 0 rgba(243, 232, 255, 0.32);
+}
+
+#message-system.long-message {
+  font-size: clamp(1.22rem, 3.8vw, 1.55rem);
+  line-height: 1.45;
+  padding: 20px 26px;
+}
