@@ -263,3 +263,54 @@
     line-height: 1.82;
   }
 }
+
+/* ==================================================
+   AJUSTE FINO MÓVIL (PORTRAIT & LANDSCAPE)
+================================================== */
+
+@media (max-width: 768px) and (orientation: portrait) {
+  .birthday-card {
+    max-height: calc(100dvh - 36px);
+    padding: 44px 20px 28px;
+    border-radius: 24px;
+  }
+
+  .birthday-card-title {
+    margin-bottom: 16px;
+  }
+
+  .birthday-card-divider {
+    margin-bottom: 20px;
+  }
+
+  .birthday-card-text {
+    font-size: 14px;
+    line-height: 1.82;
+  }
+
+  .birthday-card-signature {
+    margin-top: 24px;
+    font-size: 22px;
+  }
+
+  .birthday-card-close {
+    margin-top: 24px;
+    width: 100%;
+    max-width: 260px;
+    min-height: 44px;
+  }
+}
+
+@media (max-width: 932px) and (orientation: landscape) {
+  .birthday-card {
+    width: min(560px, calc(100vw - 48px));
+    max-height: calc(100dvh - 28px);
+    padding: 36px 28px 24px;
+    border-radius: 22px;
+  }
+
+  .birthday-card-text {
+    font-size: 13.5px;
+    line-height: 1.72;
+  }
+}
