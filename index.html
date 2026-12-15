@@ -5,57 +5,57 @@
 
 <head>
 
-    <meta charset="UTF-8">
+  <meta charset="UTF-8">
 
-    <meta
-        name="viewport"
-        content="width=device-width, initial-scale=1.0"
-    >
+  <meta
+    name="viewport"
+    content="width=device-width, initial-scale=1.0"
+  >
 
-    <meta
-        name="theme-color"
-        content="#0B0515"
-    >
+  <meta
+    name="theme-color"
+    content="#0B0515"
+  >
 
-    <meta
-        name="description"
-        content="Un pequeño universo creado especialmente para vos."
-    >
+  <meta
+    name="description"
+    content="Un pequeño universo creado especialmente para vos."
+  >
 
-    <title>Solo Para Ti</title>
-
-
-    <!--==================================================
-        FUENTES
-    ==================================================-->
-
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-
-    <link
-        rel="preconnect"
-        href="https://fonts.gstatic.com"
-        crossorigin
-    >
-
-    <link
-        href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Poppins:wght@300;400;500&display=swap"
-        rel="stylesheet"
-    >
+  <title>Solo Para Ti</title>
 
 
-    <!--==================================================
-        CSS
-    ==================================================-->
+  <!--==================================================
+      FUENTES
+  ==================================================-->
 
-    <link
-        rel="stylesheet"
-        href="css/style.css"
-    >
+  <link rel="preconnect" href="https://fonts.googleapis.com">
 
-    <link
-        rel="stylesheet"
-        href="css/birthday-card.css"
-    >
+  <link
+    rel="preconnect"
+    href="https://fonts.gstatic.com"
+    crossorigin
+  >
+
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,600&family=Poppins:wght@300;400;500&display=swap"
+    rel="stylesheet"
+  >
+
+
+  <!--==================================================
+      CSS
+  ==================================================-->
+
+  <link
+    rel="stylesheet"
+    href="css/style.css"
+  >
+
+  <link
+    rel="stylesheet"
+    href="css/birthday-card.css"
+  >
 
 </head>
 
@@ -63,153 +63,168 @@
 <body>
 
 
-    <!--==================================================
-        INTRO
-        NO CAMBIÉ EL CONTENIDO ORIGINAL
-    ==================================================-->
+  <!--==================================================
+      INTRO
+      CONTENIDO ORIGINAL INTACTO + ATMÓSFERA CÓSMICA
+  ==================================================-->
 
-    <div id="intro">
+  <div id="intro">
 
-        <h1>
-            Para alguien muy especial...
-        </h1>
+    <div class="intro-nebula" aria-hidden="true"></div>
+    <div class="intro-stars-layer intro-stars-1" aria-hidden="true"></div>
+    <div class="intro-stars-layer intro-stars-2" aria-hidden="true"></div>
 
-        <p>
-            Espero que disfrutes este pequeño universo.
-        </p>
+    <div class="intro-content">
 
+      <div class="intro-kicker" aria-hidden="true">✦ &nbsp; UN UNIVERSO PARA VOS &nbsp; ✦</div>
+
+      <h1>
+        Para alguien muy especial...
+      </h1>
+
+      <div class="intro-divider" aria-hidden="true"></div>
+
+      <p>
+        Espero que disfrutes este pequeño universo.
+      </p>
+
+      <div class="intro-cta">
+        <i class="intro-orbit" aria-hidden="true"></i>
         <span>
-            Tocá en cualquier parte para comenzar
+          Tocá en cualquier parte para comenzar
         </span>
+      </div>
 
     </div>
 
-
-    <!--==================================================
-        ESCENA
-    ==================================================-->
-
-    <div id="scene"></div>
+  </div>
 
 
-    <!--==================================================
-        ACTUALIZACIONES
-    ==================================================-->
+  <!--==================================================
+      ESCENA
+  ==================================================-->
 
-    <div
-        id="updates-container"
-        aria-live="polite"
+  <div id="scene"></div>
+
+
+  <!--==================================================
+      ACTUALIZACIONES
+  ==================================================-->
+
+  <div
+    id="updates-container"
+    aria-live="polite"
+  >
+
+    <!-- Campanita -->
+
+    <button
+      id="updates-button"
+      type="button"
+      aria-label="Ver actualizaciones"
+      aria-expanded="false"
     >
 
-        <!-- Campanita -->
+      <span
+        class="bell-icon"
+        aria-hidden="true"
+      >
 
-        <button
-            id="updates-button"
-            type="button"
-            aria-label="Ver actualizaciones"
-            aria-expanded="false"
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          xmlns="http://www.w3.org/2000/svg"
         >
 
-            <span
-                class="bell-icon"
-                aria-hidden="true"
-            >
+          <path
+            d="M18 9.5C18 5.91 15.76 3 12 3C8.24 3 6 5.91 6 9.5C6 14 4 15 4 17H20C20 15 18 14 18 9.5Z"
+            stroke="currentColor"
+            stroke-width="1.5"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
 
-                <svg
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    xmlns="http://www.w3.org/2000/svg"
-                >
+          <path
+            d="M9.5 20C10.1 20.63 10.99 21 12 21C13.01 21 13.9 20.63 14.5 20"
+            stroke="currentColor"
+            stroke-width="1.5"
+            stroke-linecap="round"
+          />
 
-                    <path
-                        d="M18 9.5C18 5.91 15.76 3 12 3C8.24 3 6 5.91 6 9.5C6 14 4 15 4 17H20C20 15 18 14 18 9.5Z"
-                        stroke="currentColor"
-                        stroke-width="1.5"
-                        stroke-linecap="round"
-                        stroke-linejoin="round"
-                    />
+        </svg>
 
-                    <path
-                        d="M9.5 20C10.1 20.63 10.99 21 12 21C13.01 21 13.9 20.63 14.5 20"
-                        stroke="currentColor"
-                        stroke-width="1.5"
-                        stroke-linecap="round"
-                    />
-
-                </svg>
-
-            </span>
+      </span>
 
 
-            <!-- Indicador de actualización -->
+      <!-- Indicador de actualización -->
 
-            <span
-                id="updates-dot"
-                aria-hidden="true"
-            ></span>
+      <span
+        id="updates-dot"
+        aria-hidden="true"
+      ></span>
 
-        </button>
-
-
-        <!-- Panel -->
-
-        <div
-            id="updates-panel"
-            aria-hidden="true"
-        >
-
-            <div class="updates-header">
-
-                <div>
-
-                    <span class="updates-kicker">
-                        SOLO PARA TI
-                    </span>
-
-                    <h2>
-                        Actualizaciones
-                    </h2>
-
-                </div>
+    </button>
 
 
-                <span
-                    id="current-version"
-                    class="version-badge"
-                >
-                    v0.4.0
-                </span>
+    <!-- Panel -->
 
-            </div>
+    <div
+      id="updates-panel"
+      aria-hidden="true"
+    >
 
+      <div class="updates-header">
 
-            <div
-                id="updates-list"
-                class="updates-list"
-            ></div>
+        <div>
 
+          <span class="updates-kicker">
+            SOLO PARA TI
+          </span>
 
-            <div class="updates-footer">
-
-                <span>
-                    Este universo todavía está creciendo ✦
-                </span>
-
-            </div>
+          <h2>
+            Actualizaciones
+          </h2>
 
         </div>
 
+
+        <span
+          id="current-version"
+          class="version-badge"
+        >
+          v0.4.0
+        </span>
+
+      </div>
+
+
+      <div
+        id="updates-list"
+        class="updates-list"
+      ></div>
+
+
+      <div class="updates-footer">
+
+        <span>
+          Este universo todavía está creciendo ✦
+        </span>
+
+      </div>
+
     </div>
 
+  </div>
 
-    <!--==================================================
-        SCRIPTS
-    ==================================================-->
 
-    <script
-        type="module"
-        src="js/main.js"
-    ></script>
+  <!--==================================================
+      SCRIPTS
+  ==================================================-->
+
+  <script
+    type="module"
+    src="js/main.js"
+  ></script>
 
 </body>
 
