@@ -3,17 +3,17 @@
 import { showMessage } from "./MessageSystem.js";
 
 import {
-    playSong,
-    playGuillotine,
-    stopGuillotine
+  playSong,
+  playGuillotine,
+  stopGuillotine
 } from "../music.js";
 
 import {
-    startGuillotineLyrics
+  startGuillotineLyrics
 } from "./GuillotineLyricsManager.js";
 
 import {
-    setGuillotineFinaleFinishListener
+  setGuillotineFinaleFinishListener
 } from "./GuillotineLyrics.js";
 
 let folderContainer = null;
@@ -36,29 +36,29 @@ const ROTATE_WAIT_SECONDS = 30;
 //--------------------------------------------------
 
 export function setupWordInteractionCore(
-    coreObject,
-    wordSphereObject,
-    guillotineLyricsObject = null
+  coreObject,
+  wordSphereObject,
+  guillotineLyricsObject = null
 ) {
 
-    core = coreObject;
-    wordSphere = wordSphereObject;
-    guillotineLyricsRef = guillotineLyricsObject;
+  core = coreObject;
+  wordSphere = wordSphereObject;
+  guillotineLyricsRef = guillotineLyricsObject;
 
-    setGuillotineFinaleFinishListener(() => {
+  setGuillotineFinaleFinishListener(() => {
 
-        stopGuillotine(true);
+    stopGuillotine(true);
 
-        if (wordSphere && wordSphere.fadeIn) {
-            wordSphere.fadeIn();
-        }
+    if (wordSphere && wordSphere.fadeIn) {
+      wordSphere.fadeIn();
+    }
 
-        if (core) {
-            core.stopGuillotine();
-            core.stopMusicVisualizer();
-        }
+    if (core) {
+      core.stopGuillotine();
+      core.stopMusicVisualizer();
+    }
 
-    });
+  });
 
 }
 
@@ -68,24 +68,24 @@ export function setupWordInteractionCore(
 
 export function interactWithWord(word) {
 
-    if (!word) return;
+  if (!word) return;
 
-    if (word.type === "folder") {
-        openFolder(word);
-        return;
-    }
+  if (word.type === "folder") {
+    openFolder(word);
+    return;
+  }
 
-    if (word.type === "memory") {
-        showMessage(word.text);
-        return;
-    }
+  if (word.type === "memory") {
+    showMessage(word.text);
+    return;
+  }
 
-    if (word.type === "secret") {
-        handleSecret(word);
-        return;
-    }
+  if (word.type === "secret") {
+    handleSecret(word);
+    return;
+  }
 
-    showNormalWord(word);
+  showNormalWord(word);
 
 }
 
@@ -95,33 +95,33 @@ export function interactWithWord(word) {
 
 function playFolderSong(song) {
 
-    if (!song?.audio) {
-        return;
-    }
+  if (!song?.audio) {
+    return;
+  }
 
-    if (core) {
+  if (core) {
+    core.stopMusicVisualizer();
+    core.resetMusicColors();
+    core.startMusicVisualizer();
+  }
+
+  if (
+    core &&
+    Array.isArray(song.colors) &&
+    song.colors.length > 0
+  ) {
+    core.setMusicColors(song.colors);
+  }
+
+  playSong(
+    song.audio,
+    () => {
+      if (core) {
         core.stopMusicVisualizer();
         core.resetMusicColors();
-        core.startMusicVisualizer();
+      }
     }
-
-    if (
-        core &&
-        Array.isArray(song.colors) &&
-        song.colors.length > 0
-    ) {
-        core.setMusicColors(song.colors);
-    }
-
-    playSong(
-        song.audio,
-        () => {
-            if (core) {
-                core.stopMusicVisualizer();
-                core.resetMusicColors();
-            }
-        }
-    );
+  );
 
 }
 
@@ -131,111 +131,111 @@ function playFolderSong(song) {
 
 function openBirthdayCard() {
 
-    if (birthdayCard) {
+  if (birthdayCard) {
+    return;
+  }
+
+  const overlay = document.createElement("div");
+  overlay.id = "birthday-card-overlay";
+
+  const card = document.createElement("div");
+  card.className = "birthday-card";
+
+  const date = document.createElement("div");
+  date.className = "birthday-card-date";
+  date.textContent = "24 · 08";
+
+  const title = document.createElement("h2");
+  title.className = "birthday-card-title";
+  title.textContent = "Para vos";
+
+  const divider = document.createElement("div");
+  divider.className = "birthday-card-divider";
+
+  const text = document.createElement("p");
+  text.className = "birthday-card-text";
+
+  text.innerHTML =
+    `Hoy quería dejarte algo diferente.<br><br>
+    Entre estrellas, música y todas esas pequeñas
+    cosas que forman este universo, hay una razón
+    por la que todo esto existe: vos.<br><br>
+
+    Espero que este nuevo año de tu vida esté lleno
+    de momentos que te hagan sonreír, personas que
+    te hagan bien y recuerdos que quieras guardar
+    para siempre.<br><br>
+
+    Han pasado cosas malas durante este tiempo,
+    y que me digas que estabas tan feliz en tu cumpleaños,
+    en tu fiesta —mejor dicho, de cumpleaños—,
+    me encantó muchísimo.<br><br>
+
+    Cuando aprietes este recuerdo y leas esto,
+    sonreí bien bonito. Tenés una hermosa sonrisa
+    que espero que nadie, ni yo, pueda apagar.<br><br>
+
+    El día que se apague esa sonrisa, el mundo explota, eh.
+    Si un día explota, ya sé quién fue. Ojito con eso, cosita.
+    Te quiero mucho.<br><br>
+
+    No será un <i>“WOW, OMG, QUE REGALO, NIGGA °0°”</i>,
+    pero me maté haciéndolo y, como te dije,
+    esto recibirá actualizaciones.`;
+
+  const signature = document.createElement("div");
+  signature.className = "birthday-card-signature";
+  signature.textContent = "Feliz cumpleaños ♡";
+
+  const close = document.createElement("button");
+  close.className = "birthday-card-close";
+  close.textContent = "Volver al universo";
+
+  function closeBirthdayCard() {
+
+    overlay.classList.remove("visible");
+
+    setTimeout(() => {
+      overlay.remove();
+      birthdayCard = null;
+    }, 600);
+
+  }
+
+  close.addEventListener("click", closeBirthdayCard);
+
+  overlay.addEventListener("click", event => {
+    if (event.target === overlay) {
+      closeBirthdayCard();
+    }
+  });
+
+  document.addEventListener(
+    "keydown",
+    function birthdayEscape(event) {
+      if (event.key !== "Escape") {
         return;
+      }
+      closeBirthdayCard();
+      document.removeEventListener("keydown", birthdayEscape);
     }
+  );
 
-    const overlay = document.createElement("div");
-    overlay.id = "birthday-card-overlay";
+  card.appendChild(date);
+  card.appendChild(title);
+  card.appendChild(divider);
+  card.appendChild(text);
+  card.appendChild(signature);
+  card.appendChild(close);
 
-    const card = document.createElement("div");
-    card.className = "birthday-card";
+  overlay.appendChild(card);
+  document.body.appendChild(overlay);
 
-    const date = document.createElement("div");
-    date.className = "birthday-card-date";
-    date.textContent = "24 · 08";
+  birthdayCard = overlay;
 
-    const title = document.createElement("h2");
-    title.className = "birthday-card-title";
-    title.textContent = "Para vos";
-
-    const divider = document.createElement("div");
-    divider.className = "birthday-card-divider";
-
-    const text = document.createElement("p");
-    text.className = "birthday-card-text";
-
-    text.innerHTML =
-        `Hoy quería dejarte algo diferente.<br><br>
-        Entre estrellas, música y todas esas pequeñas
-        cosas que forman este universo, hay una razón
-        por la que todo esto existe: vos.<br><br>
-
-        Espero que este nuevo año de tu vida esté lleno
-        de momentos que te hagan sonreír, personas que
-        te hagan bien y recuerdos que quieras guardar
-        para siempre.<br><br>
-
-        Han pasado cosas malas durante este tiempo,
-        y que me digas que estabas tan feliz en tu cumpleaños,
-        en tu fiesta —mejor dicho, de cumpleaños—,
-        me encantó muchísimo.<br><br>
-
-        Cuando aprietes este recuerdo y leas esto,
-        sonreí bien bonito. Tenés una hermosa sonrisa
-        que espero que nadie, ni yo, pueda apagar.<br><br>
-
-        El día que se apague esa sonrisa, el mundo explota, eh.
-        Si un día explota, ya sé quién fue. Ojito con eso, cosita.
-        Te quiero mucho.<br><br>
-
-        No será un <i>“WOW, OMG, QUE REGALO, NIGGA °0°”</i>,
-        pero me maté haciéndolo y, como te dije,
-        esto recibirá actualizaciones.`;
-
-    const signature = document.createElement("div");
-    signature.className = "birthday-card-signature";
-    signature.textContent = "Feliz cumpleaños ♡";
-
-    const close = document.createElement("button");
-    close.className = "birthday-card-close";
-    close.textContent = "Volver al universo";
-
-    function closeBirthdayCard() {
-
-        overlay.classList.remove("visible");
-
-        setTimeout(() => {
-            overlay.remove();
-            birthdayCard = null;
-        }, 600);
-
-    }
-
-    close.addEventListener("click", closeBirthdayCard);
-
-    overlay.addEventListener("click", event => {
-        if (event.target === overlay) {
-            closeBirthdayCard();
-        }
-    });
-
-    document.addEventListener(
-        "keydown",
-        function birthdayEscape(event) {
-            if (event.key !== "Escape") {
-                return;
-            }
-            closeBirthdayCard();
-            document.removeEventListener("keydown", birthdayEscape);
-        }
-    );
-
-    card.appendChild(date);
-    card.appendChild(title);
-    card.appendChild(divider);
-    card.appendChild(text);
-    card.appendChild(signature);
-    card.appendChild(close);
-
-    overlay.appendChild(card);
-    document.body.appendChild(overlay);
-
-    birthdayCard = overlay;
-
-    requestAnimationFrame(() => {
-        overlay.classList.add("visible");
-    });
+  requestAnimationFrame(() => {
+    overlay.classList.add("visible");
+  });
 
 }
 
@@ -244,179 +244,179 @@ function openBirthdayCard() {
 //--------------------------------------------------
 
 function isPortraitMobileViewport() {
-    const width = window.innerWidth || document.documentElement.clientWidth || 0;
-    const height = window.innerHeight || document.documentElement.clientHeight || 0;
-    const isSmallScreen = Math.min(width, height) <= 768;
-    const isPortrait = height > width * 1.05;
-    return isSmallScreen && isPortrait;
+  const width = window.innerWidth || document.documentElement.clientWidth || 0;
+  const height = window.innerHeight || document.documentElement.clientHeight || 0;
+  const isSmallScreen = Math.min(width, height) <= 768;
+  const isPortrait = height > width * 1.05;
+  return isSmallScreen && isPortrait;
 }
 
 function cleanupRotatePrompt() {
 
-    if (rotatePromptTimer) {
-        clearTimeout(rotatePromptTimer);
-        rotatePromptTimer = null;
-    }
+  if (rotatePromptTimer) {
+    clearTimeout(rotatePromptTimer);
+    rotatePromptTimer = null;
+  }
 
-    if (rotatePromptInterval) {
-        clearInterval(rotatePromptInterval);
-        rotatePromptInterval = null;
-    }
+  if (rotatePromptInterval) {
+    clearInterval(rotatePromptInterval);
+    rotatePromptInterval = null;
+  }
 
-    if (rotateOrientationHandler) {
-        window.removeEventListener("resize", rotateOrientationHandler);
-        window.removeEventListener("orientationchange", rotateOrientationHandler);
-        if (window.visualViewport) {
-            window.visualViewport.removeEventListener("resize", rotateOrientationHandler);
-        }
-        rotateOrientationHandler = null;
+  if (rotateOrientationHandler) {
+    window.removeEventListener("resize", rotateOrientationHandler);
+    window.removeEventListener("orientationchange", rotateOrientationHandler);
+    if (window.visualViewport) {
+      window.visualViewport.removeEventListener("resize", rotateOrientationHandler);
     }
+    rotateOrientationHandler = null;
+  }
 
-    if (rotatePromptOverlay) {
-        const ref = rotatePromptOverlay;
-        rotatePromptOverlay = null;
-        ref.classList.remove("show");
-        setTimeout(() => {
-            if (ref.parentNode) {
-                ref.parentNode.removeChild(ref);
-            }
-        }, 300);
-    }
+  if (rotatePromptOverlay) {
+    const ref = rotatePromptOverlay;
+    rotatePromptOverlay = null;
+    ref.classList.remove("show");
+    setTimeout(() => {
+      if (ref.parentNode) {
+        ref.parentNode.removeChild(ref);
+      }
+    }, 300);
+  }
 
 }
 
 function beginGuillotineExperience() {
 
-    if (guillotineLaunchInProgress) {
-        return;
-    }
+  if (guillotineLaunchInProgress) {
+    return;
+  }
 
-    guillotineLaunchInProgress = true;
-    cleanupRotatePrompt();
+  guillotineLaunchInProgress = true;
+  cleanupRotatePrompt();
 
-    if (wordSphere && wordSphere.fadeOut) {
-        wordSphere.fadeOut();
+  if (wordSphere && wordSphere.fadeOut) {
+    wordSphere.fadeOut();
+  }
+
+  if (core) {
+    core.startGuillotine();
+    core.startMusicVisualizer();
+  }
+
+  startGuillotineLyrics();
+
+  playGuillotine(() => {
+    guillotineLaunchInProgress = false;
+
+    if (guillotineLyricsRef && guillotineLyricsRef.onAudioEnded) {
+      guillotineLyricsRef.onAudioEnded();
     }
 
     if (core) {
-        core.startGuillotine();
-        core.startMusicVisualizer();
+      core.stopMusicVisualizer();
+      core.setMood("silence");
     }
-
-    startGuillotineLyrics();
-
-    playGuillotine(() => {
-        guillotineLaunchInProgress = false;
-
-        if (guillotineLyricsRef && guillotineLyricsRef.onAudioEnded) {
-            guillotineLyricsRef.onAudioEnded();
-        }
-
-        if (core) {
-            core.stopMusicVisualizer();
-            core.setMood("silence");
-        }
-    });
+  });
 
 }
 
 function promptRotateOrStartGuillotine() {
 
+  if (!isPortraitMobileViewport()) {
+    beginGuillotineExperience();
+    return;
+  }
+
+  if (rotatePromptOverlay || guillotineLaunchInProgress) {
+    return;
+  }
+
+  let remainingSeconds = ROTATE_WAIT_SECONDS;
+
+  const overlay = document.createElement("div");
+  overlay.id = "guillotine-rotate-prompt";
+  overlay.className = "guillotine-rotate-prompt";
+
+  const card = document.createElement("div");
+  card.className = "rotate-prompt-card";
+
+  const phoneIcon = document.createElement("div");
+  phoneIcon.className = "rotate-phone-icon";
+  phoneIcon.innerHTML = `<span class="rotate-phone-frame"></span><span class="rotate-arrows">↻</span>`;
+
+  const title = document.createElement("h3");
+  title.className = "rotate-prompt-title";
+  title.textContent = "Girá el celular";
+
+  const subtitle = document.createElement("p");
+  subtitle.className = "rotate-prompt-text";
+  subtitle.textContent = "Ponelo en horizontal para ver la escena completa. La música arrancará cuando lo gires.";
+
+  const countdownEl = document.createElement("div");
+  countdownEl.className = "rotate-prompt-countdown";
+  countdownEl.textContent = `Si seguís en vertical, empieza en ${remainingSeconds}s`;
+
+  const startNowBtn = document.createElement("button");
+  startNowBtn.type = "button";
+  startNowBtn.className = "rotate-prompt-btn";
+  startNowBtn.textContent = "Empezar en vertical";
+  startNowBtn.addEventListener("click", (e) => {
+    e.stopPropagation();
+    beginGuillotineExperience();
+  });
+
+  card.appendChild(phoneIcon);
+  card.appendChild(title);
+  card.appendChild(subtitle);
+  card.appendChild(countdownEl);
+  card.appendChild(startNowBtn);
+  overlay.appendChild(card);
+
+  const sceneEl = document.getElementById("scene");
+  (sceneEl || document.body).appendChild(overlay);
+  rotatePromptOverlay = overlay;
+
+  requestAnimationFrame(() => {
+    if (rotatePromptOverlay) {
+      rotatePromptOverlay.classList.add("show");
+    }
+  });
+
+  const checkOrientation = () => {
+    if (!rotatePromptOverlay) {
+      return;
+    }
     if (!isPortraitMobileViewport()) {
-        beginGuillotineExperience();
-        return;
+      beginGuillotineExperience();
     }
+  };
 
-    if (rotatePromptOverlay || guillotineLaunchInProgress) {
-        return;
+  rotateOrientationHandler = () => {
+    checkOrientation();
+    setTimeout(checkOrientation, 120);
+  };
+
+  window.addEventListener("resize", rotateOrientationHandler, { passive: true });
+  window.addEventListener("orientationchange", rotateOrientationHandler, { passive: true });
+  if (window.visualViewport) {
+    window.visualViewport.addEventListener("resize", rotateOrientationHandler, { passive: true });
+  }
+
+  rotatePromptInterval = setInterval(() => {
+    remainingSeconds -= 1;
+    if (!rotatePromptOverlay) {
+      return;
     }
-
-    let remainingSeconds = ROTATE_WAIT_SECONDS;
-
-    const overlay = document.createElement("div");
-    overlay.id = "guillotine-rotate-prompt";
-    overlay.className = "guillotine-rotate-prompt";
-
-    const card = document.createElement("div");
-    card.className = "rotate-prompt-card";
-
-    const phoneIcon = document.createElement("div");
-    phoneIcon.className = "rotate-phone-icon";
-    phoneIcon.innerHTML = `<span class="rotate-phone-frame"></span><span class="rotate-arrows">↻</span>`;
-
-    const title = document.createElement("h3");
-    title.className = "rotate-prompt-title";
-    title.textContent = "Girá el celular";
-
-    const subtitle = document.createElement("p");
-    subtitle.className = "rotate-prompt-text";
-    subtitle.textContent = "Ponelo en horizontal para ver la escena completa. La música arrancará cuando lo gires.";
-
-    const countdownEl = document.createElement("div");
-    countdownEl.className = "rotate-prompt-countdown";
-    countdownEl.textContent = `Si seguís en vertical, empieza en ${remainingSeconds}s`;
-
-    const startNowBtn = document.createElement("button");
-    startNowBtn.type = "button";
-    startNowBtn.className = "rotate-prompt-btn";
-    startNowBtn.textContent = "Empezar en vertical";
-    startNowBtn.addEventListener("click", (e) => {
-        e.stopPropagation();
-        beginGuillotineExperience();
-    });
-
-    card.appendChild(phoneIcon);
-    card.appendChild(title);
-    card.appendChild(subtitle);
-    card.appendChild(countdownEl);
-    card.appendChild(startNowBtn);
-    overlay.appendChild(card);
-
-    const sceneEl = document.getElementById("scene");
-    (sceneEl || document.body).appendChild(overlay);
-    rotatePromptOverlay = overlay;
-
-    requestAnimationFrame(() => {
-        if (rotatePromptOverlay) {
-            rotatePromptOverlay.classList.add("show");
-        }
-    });
-
-    const checkOrientation = () => {
-        if (!rotatePromptOverlay) {
-            return;
-        }
-        if (!isPortraitMobileViewport()) {
-            beginGuillotineExperience();
-        }
-    };
-
-    rotateOrientationHandler = () => {
-        checkOrientation();
-        setTimeout(checkOrientation, 120);
-    };
-
-    window.addEventListener("resize", rotateOrientationHandler, { passive: true });
-    window.addEventListener("orientationchange", rotateOrientationHandler, { passive: true });
-    if (window.visualViewport) {
-        window.visualViewport.addEventListener("resize", rotateOrientationHandler, { passive: true });
+    if (remainingSeconds <= 0) {
+      countdownEl.textContent = "Iniciando en vertical...";
+    } else {
+      countdownEl.textContent = `Si seguís en vertical, empieza en ${remainingSeconds}s`;
     }
+  }, 1000);
 
-    rotatePromptInterval = setInterval(() => {
-        remainingSeconds -= 1;
-        if (!rotatePromptOverlay) {
-            return;
-        }
-        if (remainingSeconds <= 0) {
-            countdownEl.textContent = "Iniciando en vertical...";
-        } else {
-            countdownEl.textContent = `Si seguís en vertical, empieza en ${remainingSeconds}s`;
-        }
-    }, 1000);
-
-    rotatePromptTimer = setTimeout(() => {
-        beginGuillotineExperience();
-    }, ROTATE_WAIT_SECONDS * 1000);
+  rotatePromptTimer = setTimeout(() => {
+    beginGuillotineExperience();
+  }, ROTATE_WAIT_SECONDS * 1000);
 
 }
 
@@ -426,26 +426,26 @@ function promptRotateOrStartGuillotine() {
 
 function handleSecret(word) {
 
-    if (!word) return;
+  if (!word) return;
 
-    if (word.action === "changeCoreColor") {
-        if (core) {
-            core.changeColor();
-        }
-        return;
+  if (word.action === "changeCoreColor") {
+    if (core) {
+      core.changeColor();
     }
+    return;
+  }
 
-    if (word.action === "guillotine") {
+  if (word.action === "guillotine") {
 
-        promptRotateOrStartGuillotine();
-        return;
+    promptRotateOrStartGuillotine();
+    return;
 
-    }
+  }
 
-    if (word.text === "24/08") {
-        openBirthdayCard();
-        return;
-    }
+  if (word.text === "24/08") {
+    openBirthdayCard();
+    return;
+  }
 
 }
 
@@ -454,7 +454,7 @@ function handleSecret(word) {
 //--------------------------------------------------
 
 function showNormalWord(word) {
-    showMessage(word.text);
+  showMessage(word.text);
 }
 
 //--------------------------------------------------
@@ -463,11 +463,11 @@ function showNormalWord(word) {
 
 function openFolder(folder) {
 
-    if (!folder.children || folder.children.length === 0) {
-        return;
-    }
+  if (!folder.children || folder.children.length === 0) {
+    return;
+  }
 
-    createFolderUI(folder);
+  createFolderUI(folder);
 
 }
 
@@ -477,61 +477,74 @@ function openFolder(folder) {
 
 function createFolderUI(folder) {
 
+  closeFolder();
+
+  folderContainer = document.createElement("div");
+  folderContainer.id = "folder-system";
+
+  const panel = document.createElement("div");
+  panel.className = "folder-panel";
+
+  const title = document.createElement("div");
+  title.className = "folder-title";
+  title.textContent = folder.text;
+
+  panel.appendChild(title);
+
+  const list = document.createElement("div");
+  list.className = "folder-list";
+
+  folder.children.forEach((song, index) => {
+
+    const item = document.createElement("button");
+    item.type = "button";
+    item.className = "folder-item";
+
+    const trackNum = document.createElement("span");
+    trackNum.style.opacity = "0.55";
+    trackNum.style.fontSize = "12px";
+    trackNum.style.letterSpacing = "1px";
+    trackNum.style.marginRight = "4px";
+    trackNum.textContent = String(index + 1).padStart(2, "0");
+
+    const trackLabel = document.createElement("span");
+    trackLabel.textContent = song.text;
+    trackLabel.style.flex = "1";
+
+    item.appendChild(trackNum);
+    item.appendChild(trackLabel);
+
+    if (Array.isArray(song.colors) && song.colors.length > 0) {
+      item.style.setProperty("--song-color", song.colors[0]);
+      item.style.borderColor = song.colors[0];
+    }
+
+    item.addEventListener("click", event => {
+      event.preventDefault();
+      event.stopPropagation();
+      playFolderSong(song);
+    });
+
+    list.appendChild(item);
+
+  });
+
+  panel.appendChild(list);
+
+  const closeButton = document.createElement("button");
+  closeButton.type = "button";
+  closeButton.className = "folder-close";
+  closeButton.textContent = "Cerrar";
+
+  closeButton.addEventListener("click", event => {
+    event.preventDefault();
+    event.stopPropagation();
     closeFolder();
+  });
 
-    folderContainer = document.createElement("div");
-    folderContainer.id = "folder-system";
-
-    const panel = document.createElement("div");
-    panel.className = "folder-panel";
-
-    const title = document.createElement("div");
-    title.className = "folder-title";
-    title.textContent = folder.text;
-
-    panel.appendChild(title);
-
-    const list = document.createElement("div");
-    list.className = "folder-list";
-
-    folder.children.forEach(song => {
-
-        const item = document.createElement("button");
-        item.type = "button";
-        item.className = "folder-item";
-        item.textContent = "♪ " + song.text;
-
-        if (Array.isArray(song.colors) && song.colors.length > 0) {
-            item.style.setProperty("--song-color", song.colors[0]);
-            item.style.borderColor = song.colors[0];
-        }
-
-        item.addEventListener("click", event => {
-            event.preventDefault();
-            event.stopPropagation();
-            playFolderSong(song);
-        });
-
-        list.appendChild(item);
-
-    });
-
-    panel.appendChild(list);
-
-    const closeButton = document.createElement("button");
-    closeButton.type = "button";
-    closeButton.className = "folder-close";
-    closeButton.textContent = "Cerrar";
-
-    closeButton.addEventListener("click", event => {
-        event.preventDefault();
-        event.stopPropagation();
-        closeFolder();
-    });
-
-    panel.appendChild(closeButton);
-    folderContainer.appendChild(panel);
-    document.body.appendChild(folderContainer);
+  panel.appendChild(closeButton);
+  folderContainer.appendChild(panel);
+  document.body.appendChild(folderContainer);
 
 }
 
@@ -541,11 +554,11 @@ function createFolderUI(folder) {
 
 export function closeFolder() {
 
-    if (!folderContainer) {
-        return;
-    }
+  if (!folderContainer) {
+    return;
+  }
 
-    folderContainer.remove();
-    folderContainer = null;
+  folderContainer.remove();
+  folderContainer = null;
 
 }
