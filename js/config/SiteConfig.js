@@ -52,10 +52,11 @@ export const SiteConfig = {
   },
 
   guillotine: {
-    nowPlayingLabel: "Reproduciendo ahora",
-    songTitle: "Guillotine",
+    nowPlayingLabel: "✦ Reproduciendo ahora ✦",
+    songTitle: "Guillotine - Jon Bellion",
     bannerDurationMs: 5000,
-    hintDelayAfterBannerMs: 900,
+    hintDurationMs: 5000,
+    hintDelayAfterBannerMs: 700,
     rotatePromptTitle: "Girá el celular",
     rotatePromptText: "Ponelo en horizontal para ver la escena completa. La música arrancará cuando lo gires.",
     rotateCountdownPrefix: "Si seguís en vertical, empieza en",

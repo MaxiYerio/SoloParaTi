@@ -345,7 +345,8 @@ function beginGuillotineExperience() {
   }
 
   const bannerDuration = SiteConfig.guillotine.bannerDurationMs || 5000;
-  const extraDelay = SiteConfig.guillotine.hintDelayAfterBannerMs || 900;
+  const hintDuration = SiteConfig.guillotine.hintDurationMs || bannerDuration;
+  const extraDelay = SiteConfig.guillotine.hintDelayAfterBannerMs || 700;
 
   showGuillotineBanner(
     SiteConfig.guillotine.nowPlayingLabel,
@@ -373,7 +374,7 @@ function beginGuillotineExperience() {
       ? SiteConfig.guillotine.seekHintPortrait
       : SiteConfig.guillotine.seekHintDesktop;
 
-    showGuillotineSeekToast(hintText, 3000);
+    showGuillotineSeekToast(hintText, hintDuration);
   }, bannerDuration + extraDelay);
 
   playGuillotine(() => {
