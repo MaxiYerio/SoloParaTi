@@ -16,6 +16,14 @@ import {
   setGuillotineFinaleFinishListener
 } from "./GuillotineLyrics.js";
 
+import {
+  showGuillotineSeekToast
+} from "./InteractionManager.js";
+
+import {
+  SiteConfig
+} from "../config/SiteConfig.js";
+
 let folderContainer = null;
 
 let core = null;
@@ -29,7 +37,7 @@ let rotatePromptInterval = null;
 let rotateOrientationHandler = null;
 let guillotineLaunchInProgress = false;
 
-const ROTATE_WAIT_SECONDS = 30;
+const ROTATE_WAIT_SECONDS = SiteConfig.guillotine.rotateWaitSeconds || 30;
 
 //--------------------------------------------------
 // CONFIGURAR NÚCLEO Y WORD SPHERE
@@ -76,7 +84,7 @@ export function interactWithWord(word) {
   }
 
   if (word.type === "memory") {
-    showMessage(word.text);
+    showMessage(word.text, { isMemory: true });
     return;
   }
 
@@ -285,6 +293,42 @@ function cleanupRotatePrompt() {
 
 }
 
+function showGuillotineBanner(titleText, subtitleText, durationMs = 2600) {
+  const existing = document.getElementById("guillotine-now-playing");
+  if (existing) {
+    existing.remove();
+  }
+
+  const banner = document.createElement("div");
+  banner.id = "guillotine-now-playing";
+  banner.className = "guillotine-now-playing";
+
+  const kicker = document.createElement("span");
+  kicker.className = "guillotine-np-kicker";
+  kicker.textContent = titleText;
+
+  const song = document.createElement("strong");
+  song.className = "guillotine-np-title";
+  song.textContent = subtitleText;
+
+  banner.appendChild(kicker);
+  banner.appendChild(song);
+  document.body.appendChild(banner);
+
+  requestAnimationFrame(() => {
+    banner.classList.add("show");
+  });
+
+  setTimeout(() => {
+    banner.classList.remove("show");
+    setTimeout(() => {
+      if (banner.parentNode) {
+        banner.parentNode.removeChild(banner);
+      }
+    }, 400);
+  }, durationMs);
+}
+
 function beginGuillotineExperience() {
 
   if (guillotineLaunchInProgress) {
@@ -293,6 +337,12 @@ function beginGuillotineExperience() {
 
   guillotineLaunchInProgress = true;
   cleanupRotatePrompt();
+
+  showGuillotineBanner(
+    SiteConfig.guillotine.nowPlayingLabel,
+    SiteConfig.guillotine.songTitle,
+    2700
+  );
 
   if (wordSphere && wordSphere.fadeOut) {
     wordSphere.fadeOut();
@@ -304,6 +354,16 @@ function beginGuillotineExperience() {
   }
 
   startGuillotineLyrics();
+
+  const hintText = isPortraitMobileViewport()
+    ? SiteConfig.guillotine.seekHintPortrait
+    : SiteConfig.guillotine.seekHintDesktop;
+
+  setTimeout(() => {
+    if (guillotineLaunchInProgress) {
+      showGuillotineSeekToast(hintText, 3200);
+    }
+  }, 1100);
 
   playGuillotine(() => {
     guillotineLaunchInProgress = false;
@@ -346,20 +406,20 @@ function promptRotateOrStartGuillotine() {
 
   const title = document.createElement("h3");
   title.className = "rotate-prompt-title";
-  title.textContent = "Girá el celular";
+  title.textContent = SiteConfig.guillotine.rotatePromptTitle;
 
   const subtitle = document.createElement("p");
   subtitle.className = "rotate-prompt-text";
-  subtitle.textContent = "Ponelo en horizontal para ver la escena completa. La música arrancará cuando lo gires.";
+  subtitle.textContent = SiteConfig.guillotine.rotatePromptText;
 
   const countdownEl = document.createElement("div");
   countdownEl.className = "rotate-prompt-countdown";
-  countdownEl.textContent = `Si seguís en vertical, empieza en ${remainingSeconds}s`;
+  countdownEl.textContent = `${SiteConfig.guillotine.rotateCountdownPrefix} ${remainingSeconds}s`;
 
   const startNowBtn = document.createElement("button");
   startNowBtn.type = "button";
   startNowBtn.className = "rotate-prompt-btn";
-  startNowBtn.textContent = "Empezar en vertical";
+  startNowBtn.textContent = SiteConfig.guillotine.rotateStartVerticalBtn;
   startNowBtn.addEventListener("click", (e) => {
     e.stopPropagation();
     beginGuillotineExperience();
@@ -408,9 +468,9 @@ function promptRotateOrStartGuillotine() {
       return;
     }
     if (remainingSeconds <= 0) {
-      countdownEl.textContent = "Iniciando en vertical...";
+      countdownEl.textContent = SiteConfig.guillotine.rotateCountdownDone;
     } else {
-      countdownEl.textContent = `Si seguís en vertical, empieza en ${remainingSeconds}s`;
+      countdownEl.textContent = `${SiteConfig.guillotine.rotateCountdownPrefix} ${remainingSeconds}s`;
     }
   }, 1000);
 
@@ -454,7 +514,7 @@ function handleSecret(word) {
 //--------------------------------------------------
 
 function showNormalWord(word) {
-  showMessage(word.text);
+  showMessage(word.text, { isMemory: false });
 }
 
 //--------------------------------------------------

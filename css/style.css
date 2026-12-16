@@ -2202,3 +2202,96 @@ body.guillotine-focus-active #scene canvas {
   }
 
 }
+
+/*=========================================================
+  CARTEL INICIAL DE CANCIÓN Y PISTA DE TIEMPO (GUILLOTINE)
+=========================================================*/
+
+.guillotine-now-playing {
+  position: fixed;
+  left: 50%;
+  top: max(26px, calc(env(safe-area-inset-top) + 18px));
+  z-index: 62;
+  transform: translate3d(-50%, -14px, 0) scale(0.96);
+  padding: 12px 26px;
+  border-radius: 999px;
+  background: linear-gradient(
+    145deg,
+    rgba(32, 16, 56, 0.78),
+    rgba(11, 5, 21, 0.90)
+  );
+  backdrop-filter: blur(20px) saturate(140%);
+  -webkit-backdrop-filter: blur(20px) saturate(140%);
+  border: 1px solid rgba(216, 180, 254, 0.36);
+  box-shadow:
+    0 14px 36px rgba(0, 0, 0, 0.55),
+    0 0 28px rgba(185, 135, 255, 0.24),
+    inset 0 1px 0 rgba(233, 213, 255, 0.25);
+  text-align: center;
+  pointer-events: none;
+  opacity: 0;
+  transition:
+    opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.guillotine-now-playing.show {
+  opacity: 1;
+  transform: translate3d(-50%, 0, 0) scale(1);
+}
+
+.guillotine-np-kicker {
+  display: block;
+  font-size: 9.5px;
+  letter-spacing: 2.2px;
+  text-transform: uppercase;
+  color: rgba(216, 180, 254, 0.72);
+  margin-bottom: 2px;
+}
+
+.guillotine-np-title {
+  display: block;
+  font-family: "Cormorant Garamond", serif;
+  font-size: clamp(1.35rem, 3.6vw, 1.85rem);
+  font-weight: 600;
+  color: #FFFFFF;
+  text-shadow: 0 0 16px rgba(185, 135, 255, 0.55);
+}
+
+.guillotine-seek-toast {
+  position: fixed;
+  left: 50%;
+  top: max(84px, calc(env(safe-area-inset-top) + 74px));
+  z-index: 61;
+  transform: translate3d(-50%, -8px, 0);
+  max-width: min(560px, calc(100vw - 32px));
+  padding: 9px 18px;
+  border-radius: 18px;
+  background: linear-gradient(
+    145deg,
+    rgba(28, 14, 48, 0.72),
+    rgba(11, 5, 21, 0.85)
+  );
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(185, 135, 255, 0.28);
+  box-shadow:
+    0 10px 28px rgba(0, 0, 0, 0.45),
+    0 0 20px rgba(168, 85, 247, 0.16);
+  color: #E9D5FF;
+  font-family: "Poppins", sans-serif;
+  font-size: clamp(0.74rem, 2.4vw, 0.85rem);
+  font-weight: 300;
+  line-height: 1.38;
+  text-align: center;
+  pointer-events: none;
+  opacity: 0;
+  transition:
+    opacity 0.3s ease,
+    transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.guillotine-seek-toast.show {
+  opacity: 1;
+  transform: translate3d(-50%, 0, 0);
+}
