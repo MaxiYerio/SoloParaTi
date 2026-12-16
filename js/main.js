@@ -1,114 +1,26 @@
 // js/main.js
 
-
-import {
-    startApp
-} from "./core/App.js";
-
+import { startApp } from "./core/App.js";
+import { SiteConfig } from "./config/SiteConfig.js";
 
 //==================================================
-// VERSIÓN DEL PROYECTO
+// VERSIÓN Y ACTUALIZACIONES DESDE CONFIG
 //==================================================
 
-const CURRENT_VERSION = "0.4.0";
-
-
-//==================================================
-// ACTUALIZACIONES
-//==================================================
-
-const UPDATES = [
-
-    {
-        version: "0.4.0",
-
-        date: "25 de agosto de 2026",
-
-        title: "El universo llega al celular",
-
-        message:
-            "Ahora también podés recorrer este pequeño universo desde tu celular.",
-
-        changes: [
-
-            "Soporte completo para pantallas móviles.",
-
-            "Zoom con dos dedos.",
-
-            "Movimiento del universo con un dedo.",
-
-            "Mensajes largos mejor adaptados.",
-
-            "Interfaz responsive."
-
-        ]
-
-    },
-
-
-    //==================================================
-    // FUTURAS ACTUALIZACIONES
-    //==================================================
-
-    /*
-    {
-        version: "0.5.0",
-
-        date: "Próximamente",
-
-        title: "Nuevos recuerdos",
-
-        message:
-            "El universo tiene algo nuevo para vos.",
-
-        changes: [
-
-            "Nuevo recuerdo.",
-
-            "Nuevo secreto."
-
-        ]
-
-    }
-    */
-
-];
-
+const CURRENT_VERSION = SiteConfig.version.current;
+const UPDATES = SiteConfig.version.updates;
+const READ_VERSION_KEY = SiteConfig.version.storageKey;
 
 //==================================================
 // ELEMENTOS
 //==================================================
 
-const intro =
-    document.getElementById(
-        "intro"
-    );
-
-const updatesButton =
-    document.getElementById(
-        "updates-button"
-    );
-
-const updatesPanel =
-    document.getElementById(
-        "updates-panel"
-    );
-
-const updatesDot =
-    document.getElementById(
-        "updates-dot"
-    );
-
-const updatesList =
-    document.getElementById(
-        "updates-list"
-    );
-
-const currentVersion =
-    document.getElementById(
-        "current-version"
-    );
-
+const intro = document.getElementById("intro");
+const updatesButton = document.getElementById("updates-button");
+const updatesPanel = document.getElementById("updates-panel");
+const updatesDot = document.getElementById("updates-dot");
+const updatesList = document.getElementById("updates-list");
+const currentVersion = document.getElementById("current-version");
 
 //==================================================
 // ESTADO DE LA INTRO
@@ -116,495 +28,193 @@ const currentVersion =
 
 let started = false;
 
-
-//==================================================
-// STORAGE
-//==================================================
-
-const READ_VERSION_KEY =
-    "soloParaTi_readVersion";
-
-
 //==================================================
 // INICIALIZAR ACTUALIZACIONES
 //==================================================
 
 function setupUpdates() {
+  if (currentVersion) {
+    currentVersion.textContent = `v${CURRENT_VERSION}`;
+  }
 
-    //--------------------------------------------------
-    // VERSIÓN
-    //--------------------------------------------------
-
-    currentVersion.textContent =
-        `v${CURRENT_VERSION}`;
-
-
-    //--------------------------------------------------
-    // GENERAR CONTENIDO
-    //--------------------------------------------------
-
-    renderUpdates();
-
-
-    //--------------------------------------------------
-    // VER SI HAY ALGO NUEVO
-    //--------------------------------------------------
-
-    checkForUnreadUpdates();
-
+  renderUpdates();
+  checkForUnreadUpdates();
 }
-
 
 //==================================================
 // RENDERIZAR ACTUALIZACIONES
 //==================================================
 
 function renderUpdates() {
+  if (!updatesList) return;
+  updatesList.innerHTML = "";
 
-    updatesList.innerHTML = "";
+  UPDATES.forEach(update => {
+    const article = document.createElement("article");
+    article.className = "update-item";
 
+    const header = document.createElement("div");
+    header.className = "update-item-header";
 
-    UPDATES.forEach(
-        update => {
+    const version = document.createElement("span");
+    version.className = "update-version";
+    version.textContent = `v${update.version}`;
 
-            const article =
-                document.createElement(
-                    "article"
-                );
+    const date = document.createElement("span");
+    date.className = "update-date";
+    date.textContent = update.date;
 
-            article.className =
-                "update-item";
+    header.appendChild(version);
+    header.appendChild(date);
 
+    const title = document.createElement("h3");
+    title.textContent = update.title;
 
-            //--------------------------------------------------
-            // HEADER
-            //--------------------------------------------------
+    const message = document.createElement("p");
+    message.className = "update-message";
+    message.textContent = update.message;
 
-            const header =
-                document.createElement(
-                    "div"
-                );
+    const changes = document.createElement("ul");
+    changes.className = "update-changes";
 
-            header.className =
-                "update-item-header";
+    update.changes.forEach(change => {
+      const li = document.createElement("li");
+      li.textContent = change;
+      changes.appendChild(li);
+    });
 
+    article.appendChild(header);
+    article.appendChild(title);
+    article.appendChild(message);
+    article.appendChild(changes);
 
-            //--------------------------------------------------
-            // VERSIÓN
-            //--------------------------------------------------
-
-            const version =
-                document.createElement(
-                    "span"
-                );
-
-            version.className =
-                "update-version";
-
-            version.textContent =
-                `v${update.version}`;
-
-
-            //--------------------------------------------------
-            // FECHA
-            //--------------------------------------------------
-
-            const date =
-                document.createElement(
-                    "span"
-                );
-
-            date.className =
-                "update-date";
-
-            date.textContent =
-                update.date;
-
-
-            header.appendChild(
-                version
-            );
-
-            header.appendChild(
-                date
-            );
-
-
-            //--------------------------------------------------
-            // TÍTULO
-            //--------------------------------------------------
-
-            const title =
-                document.createElement(
-                    "h3"
-                );
-
-            title.textContent =
-                update.title;
-
-
-            //--------------------------------------------------
-            // MENSAJE
-            //--------------------------------------------------
-
-            const message =
-                document.createElement(
-                    "p"
-                );
-
-            message.className =
-                "update-message";
-
-            message.textContent =
-                update.message;
-
-
-            //--------------------------------------------------
-            // CAMBIOS
-            //--------------------------------------------------
-
-            const changes =
-                document.createElement(
-                    "ul"
-                );
-
-            changes.className =
-                "update-changes";
-
-
-            update.changes.forEach(
-                change => {
-
-                    const li =
-                        document.createElement(
-                            "li"
-                        );
-
-                    li.textContent =
-                        change;
-
-                    changes.appendChild(
-                        li
-                    );
-
-                }
-            );
-
-
-            //--------------------------------------------------
-            // ARMAR
-            //--------------------------------------------------
-
-            article.appendChild(
-                header
-            );
-
-            article.appendChild(
-                title
-            );
-
-            article.appendChild(
-                message
-            );
-
-            article.appendChild(
-                changes
-            );
-
-
-            updatesList.appendChild(
-                article
-            );
-
-        }
-    );
-
+    updatesList.appendChild(article);
+  });
 }
-
 
 //==================================================
 // COMPROBAR SI HAY ACTUALIZACIONES NUEVAS
 //==================================================
 
 function checkForUnreadUpdates() {
+  if (!updatesDot) return;
 
-    const readVersion =
-        localStorage.getItem(
-            READ_VERSION_KEY
-        );
+  const readVersion = localStorage.getItem(READ_VERSION_KEY);
 
-
-    //--------------------------------------------------
-    // SI NUNCA ENTRÓ
-    //--------------------------------------------------
-
-    if (!readVersion) {
-
-        updatesDot.classList.add(
-            "show"
-        );
-
-        return;
-
-    }
-
-
-    //--------------------------------------------------
-    // COMPARAR VERSIÓN
-    //--------------------------------------------------
-
-    if (
-        readVersion !==
-        CURRENT_VERSION
-    ) {
-
-        updatesDot.classList.add(
-            "show"
-        );
-
-    }
-
+  if (!readVersion || readVersion !== CURRENT_VERSION) {
+    updatesDot.classList.add("show");
+  }
 }
-
 
 //==================================================
 // MARCAR COMO LEÍDO
 //==================================================
 
 function markUpdatesAsRead() {
-
-    localStorage.setItem(
-        READ_VERSION_KEY,
-        CURRENT_VERSION
-    );
-
-    updatesDot.classList.remove(
-        "show"
-    );
-
+  localStorage.setItem(READ_VERSION_KEY, CURRENT_VERSION);
+  if (updatesDot) {
+    updatesDot.classList.remove("show");
+  }
 }
-
 
 //==================================================
 // ABRIR / CERRAR PANEL
 //==================================================
 
 function toggleUpdates() {
+  if (!updatesPanel) return;
 
-    const isOpen =
-        updatesPanel.classList.contains(
-            "show"
-        );
-
-
-    if (isOpen) {
-
-        closeUpdates();
-
-    } else {
-
-        openUpdates();
-
-    }
-
+  const isOpen = updatesPanel.classList.contains("show");
+  if (isOpen) {
+    closeUpdates();
+  } else {
+    openUpdates();
+  }
 }
-
-
-//==================================================
-// ABRIR
-//==================================================
 
 function openUpdates() {
+  if (!updatesPanel || !updatesButton) return;
 
-    updatesPanel.classList.add(
-        "show"
-    );
-
-    updatesPanel.setAttribute(
-        "aria-hidden",
-        "false"
-    );
-
-    updatesButton.setAttribute(
-        "aria-expanded",
-        "true"
-    );
-
-
-    //--------------------------------------------------
-    // MARCAR LEÍDO
-    //--------------------------------------------------
-
-    markUpdatesAsRead();
-
+  updatesPanel.classList.add("show");
+  updatesPanel.setAttribute("aria-hidden", "false");
+  updatesButton.setAttribute("aria-expanded", "true");
+  markUpdatesAsRead();
 }
-
-
-//==================================================
-// CERRAR
-//==================================================
 
 function closeUpdates() {
+  if (!updatesPanel || !updatesButton) return;
 
-    updatesPanel.classList.remove(
-        "show"
-    );
-
-    updatesPanel.setAttribute(
-        "aria-hidden",
-        "true"
-    );
-
-    updatesButton.setAttribute(
-        "aria-expanded",
-        "false"
-    );
-
+  updatesPanel.classList.remove("show");
+  updatesPanel.setAttribute("aria-hidden", "true");
+  updatesButton.setAttribute("aria-expanded", "false");
 }
 
-
 //==================================================
-// CLICK CAMPANA
-//==================================================
-
-updatesButton.addEventListener(
-    "pointerdown",
-    event => {
-
-        event.stopPropagation();
-
-    }
-);
-
-
-updatesButton.addEventListener(
-    "click",
-    event => {
-
-        event.stopPropagation();
-
-        toggleUpdates();
-
-    }
-);
-
-
-//==================================================
-// CLICK FUERA
+// EVENTOS DE ACCESIBILIDAD Y CIERRE (ESC / FUERA)
 //==================================================
 
-document.addEventListener(
-    "pointerdown",
-    event => {
+if (updatesButton) {
+  updatesButton.addEventListener("pointerdown", event => {
+    event.stopPropagation();
+  });
 
-        if (
-            !updatesPanel.classList.contains(
-                "show"
-            )
-        ) {
+  updatesButton.addEventListener("click", event => {
+    event.stopPropagation();
+    toggleUpdates();
+  });
+}
 
-            return;
+document.addEventListener("pointerdown", event => {
+  if (!updatesPanel || !updatesPanel.classList.contains("show")) {
+    return;
+  }
 
-        }
+  if (
+    updatesPanel.contains(event.target) ||
+    (updatesButton && updatesButton.contains(event.target))
+  ) {
+    return;
+  }
 
+  closeUpdates();
+});
 
-        if (
-            updatesPanel.contains(
-                event.target
-            ) ||
-
-            updatesButton.contains(
-                event.target
-            )
-        ) {
-
-            return;
-
-        }
-
-
-        closeUpdates();
-
-    }
-);
-
+document.addEventListener("keydown", event => {
+  if (event.key === "Escape" && updatesPanel && updatesPanel.classList.contains("show")) {
+    closeUpdates();
+  }
+});
 
 //==================================================
 // INICIAR APP
 //==================================================
 
-window.addEventListener(
-    "pointerdown",
-    event => {
+window.addEventListener("pointerdown", event => {
+  if (started) return;
 
-        if (started) {
+  if (updatesButton && updatesButton.contains(event.target)) {
+    return;
+  }
 
-            return;
+  started = true;
 
-        }
+  if (intro) {
+    intro.style.opacity = "0";
+  }
 
-
-        //--------------------------------------------------
-        // SI EL CLICK FUE EN LA CAMPANA
-        //--------------------------------------------------
-
-        if (
-            updatesButton.contains(
-                event.target
-            )
-        ) {
-
-            return;
-
-        }
-
-
-        started = true;
-
-
-        //--------------------------------------------------
-        // DESAPARECER INTRO
-        //--------------------------------------------------
-
-        intro.style.opacity =
-            "0";
-
-
-        setTimeout(
-            () => {
-
-                intro.style.display =
-                    "none";
-
-
-                //--------------------------------------------------
-                // INICIAR UNIVERSO
-                //--------------------------------------------------
-
-                startApp();
-
-
-                //--------------------------------------------------
-                // MOSTRAR CAMPANA
-                //--------------------------------------------------
-
-                document
-                    .getElementById(
-                        "updates-container"
-                    )
-                    .classList.add(
-                        "visible"
-                    );
-
-            },
-
-            1200
-
-        );
-
+  setTimeout(() => {
+    if (intro) {
+      intro.style.display = "none";
     }
-);
 
+    startApp();
+
+    const updatesContainer = document.getElementById("updates-container");
+    if (updatesContainer) {
+      updatesContainer.classList.add("visible");
+    }
+  }, 1200);
+});
 
 //==================================================
 // INICIALIZAR
