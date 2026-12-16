@@ -66,6 +66,7 @@ const audioData = {
 let currentSong = null;
 let guillotinePlaying = false;
 let guillotineStarting = false;
+let isSeekingGuillotine = false;
 
 const activeFades = new WeakMap();
 
@@ -247,7 +248,7 @@ export function isGuillotineActive() {
 }
 
 //--------------------------------------------------
-// TIEMPO Y DESPLAZAMIENTO DE GUILLOTINE
+// TIEMPO Y DESPLAZAMIENTO DE GUILLOTINE CON FADE SUAVE
 //--------------------------------------------------
 
 export function getGuillotineTime() {
@@ -262,7 +263,7 @@ export function getGuillotineDuration() {
 
 export function seekGuillotineBy(deltaSeconds) {
   if (!Number.isFinite(deltaSeconds) || deltaSeconds === 0) {
-    return getGuillotineTime();
+    return Promise.resolve(getGuillotineTime());
   }
 
   const current = guillotine.currentTime || 0;
@@ -270,13 +271,32 @@ export function seekGuillotineBy(deltaSeconds) {
   const maxTime = duration > 0 ? Math.max(0, duration - 0.5) : current + Math.max(0, deltaSeconds);
   const nextTime = Math.max(0, Math.min(maxTime, current + deltaSeconds));
 
-  try {
-    guillotine.currentTime = nextTime;
-  } catch (err) {
-    console.warn("[Music] No se pudo ajustar el tiempo de Guillotine:", err);
+  if (isSeekingGuillotine) {
+    try {
+      guillotine.currentTime = nextTime;
+    } catch (_) {}
+    return Promise.resolve(guillotine.currentTime || nextTime);
   }
 
-  return guillotine.currentTime || nextTime;
+  isSeekingGuillotine = true;
+
+  return (async () => {
+    try {
+      await fadeAudio(guillotine, guillotineGain, 0.02, 85);
+
+      try {
+        guillotine.currentTime = nextTime;
+      } catch (err) {
+        console.warn("[Music] No se pudo ajustar el tiempo de Guillotine:", err);
+      }
+
+      await fadeAudio(guillotine, guillotineGain, BASE_VOLUME, 190);
+    } finally {
+      isSeekingGuillotine = false;
+    }
+
+    return guillotine.currentTime || nextTime;
+  })();
 }
 
 //--------------------------------------------------

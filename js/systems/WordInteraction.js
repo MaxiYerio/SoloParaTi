@@ -35,6 +35,7 @@ let rotatePromptOverlay = null;
 let rotatePromptTimer = null;
 let rotatePromptInterval = null;
 let rotateOrientationHandler = null;
+let guillotineHintTimer = null;
 let guillotineLaunchInProgress = false;
 
 const ROTATE_WAIT_SECONDS = SiteConfig.guillotine.rotateWaitSeconds || 30;
@@ -293,7 +294,7 @@ function cleanupRotatePrompt() {
 
 }
 
-function showGuillotineBanner(titleText, subtitleText, durationMs = 2600) {
+function showGuillotineBanner(titleText, subtitleText, durationMs = 5000) {
   const existing = document.getElementById("guillotine-now-playing");
   if (existing) {
     existing.remove();
@@ -325,7 +326,7 @@ function showGuillotineBanner(titleText, subtitleText, durationMs = 2600) {
       if (banner.parentNode) {
         banner.parentNode.removeChild(banner);
       }
-    }, 400);
+    }, 450);
   }, durationMs);
 }
 
@@ -338,10 +339,18 @@ function beginGuillotineExperience() {
   guillotineLaunchInProgress = true;
   cleanupRotatePrompt();
 
+  if (guillotineHintTimer) {
+    clearTimeout(guillotineHintTimer);
+    guillotineHintTimer = null;
+  }
+
+  const bannerDuration = SiteConfig.guillotine.bannerDurationMs || 5000;
+  const extraDelay = SiteConfig.guillotine.hintDelayAfterBannerMs || 900;
+
   showGuillotineBanner(
     SiteConfig.guillotine.nowPlayingLabel,
     SiteConfig.guillotine.songTitle,
-    2700
+    bannerDuration
   );
 
   if (wordSphere && wordSphere.fadeOut) {
@@ -355,18 +364,25 @@ function beginGuillotineExperience() {
 
   startGuillotineLyrics();
 
-  const hintText = isPortraitMobileViewport()
-    ? SiteConfig.guillotine.seekHintPortrait
-    : SiteConfig.guillotine.seekHintDesktop;
-
-  setTimeout(() => {
-    if (guillotineLaunchInProgress) {
-      showGuillotineSeekToast(hintText, 3200);
+  guillotineHintTimer = setTimeout(() => {
+    if (!guillotineLaunchInProgress) {
+      return;
     }
-  }, 1100);
+
+    const hintText = isPortraitMobileViewport()
+      ? SiteConfig.guillotine.seekHintPortrait
+      : SiteConfig.guillotine.seekHintDesktop;
+
+    showGuillotineSeekToast(hintText, 3000);
+  }, bannerDuration + extraDelay);
 
   playGuillotine(() => {
     guillotineLaunchInProgress = false;
+
+    if (guillotineHintTimer) {
+      clearTimeout(guillotineHintTimer);
+      guillotineHintTimer = null;
+    }
 
     if (guillotineLyricsRef && guillotineLyricsRef.onAudioEnded) {
       guillotineLyricsRef.onAudioEnded();

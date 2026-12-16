@@ -6,8 +6,7 @@ import {
 
 import {
   isGuillotineActive,
-  seekGuillotineBy,
-  getGuillotineTime
+  seekGuillotineBy
 } from "../music.js";
 
 import {
@@ -54,7 +53,7 @@ let seekToastHideTimer = null;
 
 const SENSITIVITY = 0.0022;
 const GUILLOTINE_SENSITIVITY = 0.00055; // giro lento y controlado solo durante Guillotine
-const GUILLOTINE_SEEK_PX_STEP = 55;
+const GUILLOTINE_SEEK_PX_STEP = 60;
 const FRICTION = 0.90;
 const STOP_THRESHOLD = 0.00001;
 
@@ -120,7 +119,7 @@ function ensureSeekToast() {
   return el;
 }
 
-export function showGuillotineSeekToast(message, durationMs = 2400) {
+export function showGuillotineSeekToast(message, durationMs = 2600) {
   const el = ensureSeekToast();
   el.textContent = message;
   el.classList.add("show");
@@ -141,11 +140,11 @@ function formatTimeLabel(sec) {
   return `${mins}:${String(rem).padStart(2, "0")}`;
 }
 
-function handleGuillotineHorizontalDrag(dx) {
+async function handleGuillotineHorizontalDrag(dx) {
   const now = performance.now();
 
   if (isPortraitMobileNow()) {
-    if (now - lastPortraitHintTime > 2600) {
+    if (now - lastPortraitHintTime > 2800) {
       lastPortraitHintTime = now;
       showGuillotineSeekToast(SiteConfig.guillotine.seekHintPortrait, 2600);
     }
@@ -162,15 +161,15 @@ function handleGuillotineHorizontalDrag(dx) {
   guillotineSeekAccumulator = 0;
 
   const step = direction * SiteConfig.guillotine.seekStepSeconds;
-  const updatedTime = seekGuillotineBy(step);
+  const updatedTime = await seekGuillotineBy(step);
 
-  if (now - lastSeekFeedbackTime > 180) {
+  if (now - lastSeekFeedbackTime > 220) {
     lastSeekFeedbackTime = now;
     const arrow = direction > 0 ? "→" : "←";
     const actionLabel = direction > 0 ? "Adelantando" : "Retrocediendo";
     showGuillotineSeekToast(
       `${arrow} ${actionLabel} (${formatTimeLabel(updatedTime)})`,
-      1400
+      1300
     );
   }
 }

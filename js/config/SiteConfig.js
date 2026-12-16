@@ -54,6 +54,8 @@ export const SiteConfig = {
   guillotine: {
     nowPlayingLabel: "Reproduciendo ahora",
     songTitle: "Guillotine",
+    bannerDurationMs: 5000,
+    hintDelayAfterBannerMs: 900,
     rotatePromptTitle: "Girá el celular",
     rotatePromptText: "Ponelo en horizontal para ver la escena completa. La música arrancará cuando lo gires.",
     rotateCountdownPrefix: "Si seguís en vertical, empieza en",
@@ -61,7 +63,7 @@ export const SiteConfig = {
     rotateStartVerticalBtn: "Empezar en vertical",
     rotateWaitSeconds: 30,
     seekStepSeconds: 5,
-    seekHintPortrait: "Poné el celular en horizontal si querés mover el tiempo... si querés adelantar las cosas, ya sabés qué hacer.",
-    seekHintDesktop: "Girando el núcleo a la derecha (→) adelantás o a la izquierda (←) retrocedés... si querés adelantar las cosas, ya sabés qué hacer."
+    seekHintPortrait: "Hay algo escondido en el giro del núcleo... pero solo responde cuando la pantalla está en horizontal.",
+    seekHintDesktop: "El núcleo también responde al girar despacio... si querés adelantar las cosas, ya sabés qué hacer."
   }
 };
