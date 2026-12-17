@@ -53,7 +53,7 @@ let seekToastHideTimer = null;
 
 const SENSITIVITY = 0.0022;
 const GUILLOTINE_SENSITIVITY = 0.00055; // giro lento y controlado solo durante Guillotine
-const GUILLOTINE_SEEK_PX_STEP = 60;
+const GUILLOTINE_SEEK_PX_STEP = 38;
 const FRICTION = 0.90;
 const STOP_THRESHOLD = 0.00001;
 
@@ -61,7 +61,7 @@ const STOP_THRESHOLD = 0.00001;
 // DISTANCIA MÍNIMA
 //--------------------------------------------------
 
-const DRAG_THRESHOLD = 6;
+const DRAG_THRESHOLD = 5;
 
 //--------------------------------------------------
 // AUTO ROTACIÓN
@@ -93,13 +93,21 @@ let previousPinchDistance = 0;
 function isMobileDeviceViewport() {
   const w = window.innerWidth || document.documentElement.clientWidth || 0;
   const h = window.innerHeight || document.documentElement.clientHeight || 0;
-  return Math.min(w, h) <= 768;
+  const smallSide = Math.min(w, h);
+  const coarsePointer = window.matchMedia && window.matchMedia("(pointer: coarse)").matches;
+  return smallSide <= 768 || (coarsePointer && smallSide <= 900);
 }
 
 function isPortraitMobileNow() {
   const w = window.innerWidth || document.documentElement.clientWidth || 0;
   const h = window.innerHeight || document.documentElement.clientHeight || 0;
-  return isMobileDeviceViewport() && h > w * 1.05;
+  if (!isMobileDeviceViewport()) {
+    return false;
+  }
+  if (window.matchMedia && window.matchMedia("(orientation: portrait)").matches && w <= 768) {
+    return h > w * 1.02;
+  }
+  return h > w * 1.04;
 }
 
 //--------------------------------------------------
@@ -163,13 +171,13 @@ async function handleGuillotineHorizontalDrag(dx) {
   const step = direction * SiteConfig.guillotine.seekStepSeconds;
   const updatedTime = await seekGuillotineBy(step);
 
-  if (now - lastSeekFeedbackTime > 220) {
+  if (now - lastSeekFeedbackTime > 180) {
     lastSeekFeedbackTime = now;
     const arrow = direction > 0 ? "→" : "←";
     const actionLabel = direction > 0 ? "Adelantando" : "Retrocediendo";
     showGuillotineSeekToast(
       `${arrow} ${actionLabel} (${formatTimeLabel(updatedTime)})`,
-      1300
+      1350
     );
   }
 }
@@ -194,13 +202,21 @@ export function setupInteraction(target) {
     return;
   }
 
-  canvas.addEventListener("pointerdown", startPointer);
-  window.addEventListener("pointermove", movePointer);
+  canvas.style.touchAction = "none";
+  if (canvas.parentElement) {
+    canvas.parentElement.style.touchAction = "none";
+  }
+
+  canvas.addEventListener("pointerdown", startPointer, { passive: false });
+  window.addEventListener("pointermove", movePointer, { passive: false });
   window.addEventListener("pointerup", endPointer);
   window.addEventListener("pointercancel", endPointer);
-  window.addEventListener("pointerout", endPointer);
 
   function startPointer(e) {
+    if (e.pointerType === "touch") {
+      e.preventDefault();
+    }
+
     activePointers.set(e.pointerId, {
       x: e.clientX,
       y: e.clientY
@@ -244,6 +260,9 @@ export function setupInteraction(target) {
     }
 
     if (activePointers.size >= 2) {
+      if (e.cancelable) {
+        e.preventDefault();
+      }
       if (!isPinching) {
         startPinch();
       }
@@ -257,6 +276,10 @@ export function setupInteraction(target) {
 
     if (!isDragging) {
       return;
+    }
+
+    if (e.cancelable && e.pointerType === "touch") {
+      e.preventDefault();
     }
 
     const dx = e.clientX - previousX;
@@ -277,7 +300,7 @@ export function setupInteraction(target) {
       ? GUILLOTINE_SENSITIVITY
       : SENSITIVITY;
 
-    if (Math.abs(dx) > 0.1 || Math.abs(dy) > 0.1) {
+    if (Math.abs(dx) > 0.05 || Math.abs(dy) > 0.05) {
       velocityX = dx * activeSensitivity;
       velocityY = dy * activeSensitivity;
     }
@@ -285,7 +308,7 @@ export function setupInteraction(target) {
     target.rotation.y += velocityX;
     target.rotation.x += velocityY;
 
-    if (activeGuillotine && Math.abs(dx) > 0.5) {
+    if (activeGuillotine && Math.abs(dx) > 0.35) {
       handleGuillotineHorizontalDrag(dx);
     }
   }
